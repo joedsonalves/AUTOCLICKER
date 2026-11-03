@@ -7,7 +7,7 @@ import time
 
 import win32gui
 
-from app.clicker import Clicker, ClickerConfig, Target
+from app.clicker import SEQUENCE, TOGETHER, Clicker, ClickerConfig, Target
 from app.hooks import KeyboardHook, VK_F6, VK_F7, VK_F8
 
 class AutoClickerGUI:
@@ -129,7 +129,15 @@ class AutoClickerGUI:
         
         self.cps_label = ttk.Label(cps_frame, text="10.0 CPS", style='Status.TLabel')
         self.cps_label.pack(side='right')
-        
+
+        # The mouse click has its own switch, so the keys can run alone.
+        self.mouse_var = tk.BooleanVar(value=True)
+        tk.Checkbutton(config_frame, text="🖱️ Clicar com o mouse",
+                       variable=self.mouse_var, command=self.update_keys_config,
+                       bg='#3a3a3a', fg='#ffffff', activebackground='#3a3a3a',
+                       activeforeground='#00ff88', selectcolor='#2b2b2b',
+                       font=('Segoe UI', 9, 'bold')).pack(padx=15, pady=(0, 10), anchor='w')
+
         # Frame MODO JANELA ALVO
         target_frame = tk.LabelFrame(main_frame, text=" 🎯 MODO JANELA ALVO ", 
                                      bg='#3a3a3a', fg='#00aaff',
@@ -204,7 +212,9 @@ class AutoClickerGUI:
                                      state='disabled')
         self.multi_slider.set(1)
         self.multi_slider.pack(padx=15, pady=(0, 10))
-        
+
+        self.create_keyboard_panel(main_frame)
+
         # Frame de controles
         control_frame = tk.LabelFrame(main_frame, text=" 🎮 Controles ", 
                                       bg='#3a3a3a', fg='#00ff88',
@@ -239,7 +249,14 @@ class AutoClickerGUI:
         
         self.clicks_label = ttk.Label(clicks_frame, text="0", style='Status.TLabel')
         self.clicks_label.pack(side='right')
-        
+
+        keys_frame = tk.Frame(stats_frame, bg='#3a3a3a')
+        keys_frame.pack(fill='x', padx=15, pady=(0, 10))
+        ttk.Label(keys_frame, text="Teclas apertadas:", style='Info.TLabel').pack(side='left')
+        self.keys_label = ttk.Label(keys_frame, text="0", style='Status.TLabel')
+        self.keys_label.pack(side='right')
+        self.shown_keys = 0
+
         # CPS Real
         real_cps_frame = tk.Frame(stats_frame, bg='#3a3a3a')
         real_cps_frame.pack(fill='x', padx=15, pady=(0, 10))
@@ -275,9 +292,148 @@ class AutoClickerGUI:
         hotkey_frame.pack(fill='x', pady=(0, 10))
         
         hotkeys_text = "F6 - Iniciar/Parar  |  F7 - Mais rápido  |  F8 - Mais lento"
-        ttk.Label(hotkey_frame, text=hotkeys_text, 
+        ttk.Label(hotkey_frame, text=hotkeys_text,
                  style='Info.TLabel', justify='center').pack(padx=15, pady=10)
-        
+
+    KEY_SLOTS = 10
+    EMPTY_SLOT = "clique e aperte a tecla"
+
+    def create_keyboard_panel(self, parent):
+        """Which keys the clicker presses, how many of them, and how they go with the click."""
+        frame = tk.LabelFrame(parent, text=" ⌨️ TECLADO ", bg='#3a3a3a', fg='#ffcc00',
+                              font=('Segoe UI', 10, 'bold'), relief='groove', bd=2)
+        frame.pack(fill='x', pady=(0, 15))
+        check = dict(bg='#3a3a3a', fg='#ffffff', activebackground='#3a3a3a',
+                     activeforeground='#ffcc00', selectcolor='#2b2b2b')
+        spin = dict(width=6, bg='#2b2b2b', fg='#ffffff', buttonbackground='#3a3a3a',
+                    readonlybackground='#2b2b2b', insertbackground='#ffffff',
+                    font=('Segoe UI', 10), justify='center')
+
+        self.keys_var = tk.BooleanVar(value=False)
+        tk.Checkbutton(frame, text="⌨️ Apertar teclas", variable=self.keys_var,
+                       command=self.update_keys_config, font=('Segoe UI', 9, 'bold'),
+                       **check).pack(padx=15, pady=10, anchor='w')
+
+        count_row = tk.Frame(frame, bg='#3a3a3a')
+        count_row.pack(fill='x', padx=15, pady=(0, 8))
+        ttk.Label(count_row, text="Quantas teclas:", style='Info.TLabel').pack(side='left')
+        self.key_count_var = tk.IntVar(value=1)
+        tk.Spinbox(count_row, from_=1, to=self.KEY_SLOTS, textvariable=self.key_count_var,
+                   state='readonly', command=self.update_key_slots, **spin).pack(side='right')
+
+        # One button per slot: click it, then press the key you want there.
+        slots = tk.Frame(frame, bg='#3a3a3a')
+        slots.pack(fill='x', padx=15)
+        self.slot_keys = [None] * self.KEY_SLOTS
+        self.slot_rows, self.slot_buttons = [], []
+        self.capturing_slot = None
+        for i in range(self.KEY_SLOTS):
+            row = tk.Frame(slots, bg='#3a3a3a')
+            ttk.Label(row, text=f"Tecla {i + 1}:", style='Info.TLabel').pack(side='left')
+            button = tk.Button(row, text=self.EMPTY_SLOT, width=26, bg='#2b2b2b', fg='#ffffff',
+                               activebackground='#555555', activeforeground='#ffffff',
+                               relief='groove', cursor='hand2', font=('Segoe UI', 9, 'bold'),
+                               command=lambda i=i: self.capture_slot(i))
+            button.pack(side='right')
+            self.slot_rows.append(row)
+            self.slot_buttons.append(button)
+        self.capture_hint = ttk.Label(frame, text="", style='Info.TLabel', foreground='#ffaa00',
+                                      background='#3a3a3a')
+        self.capture_hint.pack(padx=15, pady=(4, 0), anchor='w')
+
+        mode_row = tk.Frame(frame, bg='#3a3a3a')
+        mode_row.pack(fill='x', padx=15, pady=8)
+        ttk.Label(mode_row, text="Como apertar:", style='Info.TLabel').pack(side='left')
+        self.key_mode_var = tk.StringVar(value=SEQUENCE)
+        for text, value in (("Em sequência", SEQUENCE), ("Junto com o clique", TOGETHER)):
+            tk.Radiobutton(mode_row, text=text, value=value, variable=self.key_mode_var,
+                           command=self.update_keys_config, font=('Segoe UI', 9),
+                           **check).pack(side='left', padx=(8, 0))
+
+        self.key_hold_var = tk.StringVar(value="50")
+        self.key_gap_var = tk.StringVar(value="50")
+        rows = (("Tempo pressionada (ms):", self.key_hold_var),
+                ("Intervalo entre teclas (ms):", self.key_gap_var))
+        self.key_spinboxes = []
+        for label, var in rows:
+            row = tk.Frame(frame, bg='#3a3a3a')
+            row.pack(fill='x', padx=15, pady=(0, 8))
+            ttk.Label(row, text=label, style='Info.TLabel').pack(side='left')
+            box = tk.Spinbox(row, from_=0, to=5000, increment=10, textvariable=var,
+                             command=self.update_keys_config, **spin)
+            box.pack(side='right')
+            box.bind('<KeyRelease>', lambda e: self.update_keys_config())
+            self.key_spinboxes.append(box)
+
+        info = ("Em sequência: clica e depois aperta cada tecla, uma após a outra.\n"
+                "Junto com o clique: segura as teclas enquanto clica (ex.: Shift + clique).\n"
+                "Sem o mouse, as teclas vão sozinhas.")
+        ttk.Label(frame, text=info, style='Info.TLabel', justify='left',
+                  foreground='#aaaaaa').pack(padx=15, pady=(0, 10), anchor='w')
+        self.update_key_slots()
+
+    def update_key_slots(self):
+        count = self.key_count_var.get()
+        for i, row in enumerate(self.slot_rows):
+            if i < count:
+                row.pack(fill='x', pady=2)
+            else:
+                row.pack_forget()
+        self.update_keys_config()
+
+    def capture_slot(self, i):
+        """Wait for the next key; a second click on a slot gives up."""
+        previous = self.capturing_slot
+        if previous is not None:
+            self.end_capture()
+            if previous == i:
+                return
+        self.capturing_slot = i
+        self.slot_buttons[i].config(text="aperte a tecla… (Esc cancela)", bg='#665500')
+        self.capture_hint.config(text="")
+        self.hotkeys.capture_next_key()
+
+    def end_capture(self):
+        self.hotkeys.cancel_capture()
+        i, self.capturing_slot = self.capturing_slot, None
+        if i is not None:
+            self.refresh_slot(i)
+
+    def refresh_slot(self, i):
+        key = self.slot_keys[i]
+        self.slot_buttons[i].config(text=key.name if key else self.EMPTY_SLOT,
+                                    bg='#004d33' if key else '#2b2b2b')
+
+    def on_key_captured(self, key):
+        i, self.capturing_slot = self.capturing_slot, None
+        if i is None:
+            return
+        self.slot_keys[i] = key
+        self.capture_hint.config(text="")
+        self.refresh_slot(i)
+        self.update_keys_config()
+
+    @staticmethod
+    def read_ms(var, default):
+        """A number of milliseconds from a box I can type in, kept between 0 and 5000."""
+        try:
+            return min(max(int(float(var.get())), 0), 5000)
+        except (ValueError, tk.TclError):
+            return default
+
+    def update_keys_config(self):
+        """Hand the keyboard settings to the engine; a running clicker picks them up next cycle."""
+        cfg = self.clicker.config
+        cfg.mouse_enabled = self.mouse_var.get()
+        cfg.keys_enabled = self.keys_var.get()
+        count = self.key_count_var.get()
+        cfg.keys = tuple(k for k in self.slot_keys[:count] if k is not None)
+        cfg.key_mode = self.key_mode_var.get()
+        cfg.key_hold = self.read_ms(self.key_hold_var, 50) / 1000
+        cfg.key_gap = self.read_ms(self.key_gap_var, 50) / 1000
+        # The gap only means something between keys of a sequence.
+        self.key_spinboxes[1].config(state='normal' if cfg.key_mode == SEQUENCE else 'disabled')
+
     def toggle_target_mode(self):
         """Ativa/desativa modo janela alvo"""
         self.target_mode = self.target_var.get()
@@ -348,6 +504,13 @@ class AutoClickerGUI:
             
     def start_clicking(self):
         """Inicia o autoclicker"""
+        if self.capturing_slot is not None:
+            self.end_capture()
+        self.update_keys_config()
+        if not self.clicker.config.has_work:
+            self.status_label.config(text="● NADA PARA FAZER", foreground='#ff5555')
+            self.capture_hint.config(text="Ative 'Clicar com o mouse' ou defina uma tecla.")
+            return
         # Se modo janela alvo estiver ativo, captura a janela
         if self.target_mode:
             if not self.capture_target():
@@ -432,12 +595,24 @@ class AutoClickerGUI:
                 action = self.hotkey_queue.get_nowait()
             except queue.Empty:
                 break
-            if action == "toggle":
+            if isinstance(action, tuple):  # a key slot waiting for its key
+                kind = action[0]
+                if kind == "captured":
+                    self.on_key_captured(action[1])
+                elif kind == "capture-cancelled":
+                    self.end_capture()
+                elif kind == "capture-refused":
+                    self.capture_hint.config(
+                        text=f"{action[1]} é atalho do app — escolha outra tecla")
+            elif action == "toggle":
                 self.toggle_clicking()
             elif action == "faster":
                 self.interval_slider.set(max(1, self.interval_slider.get() - 10))
             elif action == "slower":
                 self.interval_slider.set(min(1000, self.interval_slider.get() + 10))
+        if self.clicker.keys != self.shown_keys:
+            self.shown_keys = self.clicker.keys
+            self.keys_label.config(text=str(self.shown_keys))
         # A run can end by itself, when its target window closes.
         if self.running and not self.clicker.running:
             self.stop_clicking()

@@ -12,7 +12,7 @@ date: 2026-11-03
 
 | Thread | Started | What it does |
 |---|---|---|
-| Tk main loop | at launch | the window; every 30 ms it takes hotkey actions off a queue |
+| Tk main loop | at launch | the window; every 30 ms it takes hotkey actions and captured keys off a queue, and shows the key count |
 | keyboard hook (pynput) | at launch | F6/F7/F8 swallowed and posted to the queue — since #4 |
 | clicker run (`app/clicker.py`) | every start | one cycle of clicks and keys, then wait the interval in 20 ms slices, until its own stop event — since #5 |
 | CPS | every start | once a second: clicks since the last second → label |

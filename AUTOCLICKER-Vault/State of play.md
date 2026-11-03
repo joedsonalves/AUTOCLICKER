@@ -17,11 +17,12 @@ is built on top of it yet.
 - **Turbo**: 1 to 10 clicks per cycle.
 - Since #5 the clicking runs in `app/clicker.py`, one thread and one stop
   event per run; the window only configures it and reads its counters.
-- Since #6 the engine also presses keys, in sequence or together with the
-  click, and never leaves one down —
-  [[ADR 003 - Keys go in sequence or together with the click]]. Since #7 the
-  hook can capture the next key pressed for a slot. The window does not offer
-  either yet.
+- **Keys** (#6–#8): the TECLADO section turns them on, says how many (1–10),
+  takes each one by pressing it in its slot, and chooses *Em sequência* or
+  *Junto com o clique*, with the hold and the gap in milliseconds. "Clicar com
+  o mouse" is its own switch, so the keys can run alone. No key is ever left
+  down — [[ADR 003 - Keys go in sequence or together with the click]]. A start
+  with nothing to do is refused with NADA PARA FAZER.
 - **Statistics**: total clicks, real clicks per second, time active.
 - **Target window**: meant to click a window in the background without moving
   my mouse — see bugs 1 to 3, it does not do that yet.
@@ -77,8 +78,7 @@ left stale, which is bug 7.
 
 ## What comes next
 
-1. Keys in the autoclicker: how many, which ones, in sequence or together with
-   the click.
+1. ~~Keys in the autoclicker.~~ Done in #6–#8.
 2. The Captura tab: F9 records, F10 plays, Salvar writes to `CAPTURA/`, a
    dropdown lists what is saved.
 3. Then the new face, and every bug above.
