@@ -39,6 +39,23 @@ class Target:
     title: str = ""
 
 
+def target_at(x: int, y: int, out=winput) -> Target | None:
+    """The window under a screen point, as a background target; None if it is mine.
+
+    A posted click goes to exactly one window and is read in that window's own
+    client coordinates. v1.5 posted the cursor's screen coordinates to the
+    top-level window in focus: the click landed somewhere else in it, or
+    outside it. The deepest window under the point is the control I am
+    pointing at, and ScreenToClient puts the point in its terms.
+    """
+    hwnd = out.window_at(x, y)
+    if not hwnd or out.is_mine(hwnd):
+        return None
+    cx, cy = out.screen_to_client(hwnd, x, y)
+    title = out.window_title(out.root_of(hwnd)) or out.window_title(hwnd)
+    return Target(hwnd, cx, cy, title)
+
+
 @dataclass
 class ClickerConfig:
     """What a run does. The window may change it while a run is going."""

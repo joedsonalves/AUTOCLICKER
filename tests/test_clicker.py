@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from app.clicker import SEQUENCE, TOGETHER, Clicker, ClickerConfig, KeySpec, Target
+from app.clicker import SEQUENCE, TOGETHER, Clicker, ClickerConfig, KeySpec, Target, target_at
 
 E = KeySpec(0x45, 0x12, False, "E")
 SPACE = KeySpec(0x20, 0x39, False, "Espaço")
@@ -295,6 +295,36 @@ def test_key_presses_are_counted(out):
     c = one_cycle(out, keys_enabled=True, keys=(E, SPACE))
     assert c.keys == 2
     assert c.clicks == 1
+
+
+class Desktop:
+    """A fake desktop: a game window with a child control, and my own window."""
+    GAME, CONTROL, MINE = 0x100, 0x101, 0x200
+
+    def window_at(self, x, y):
+        if x < 500:
+            return self.MINE
+        return self.CONTROL if y > 100 else self.GAME
+
+    def is_mine(self, hwnd):
+        return hwnd == self.MINE
+
+    def screen_to_client(self, hwnd, x, y):
+        return (x - 520, y - 140) if hwnd == self.CONTROL else (x - 500, y - 30)
+
+    def root_of(self, hwnd):
+        return self.GAME
+
+    def window_title(self, hwnd):
+        return "Roblox" if hwnd == self.GAME else ""
+
+
+def test_the_target_is_the_control_under_the_point_in_its_own_coordinates():
+    assert target_at(900, 400, out=Desktop()) == Target(Desktop.CONTROL, 380, 260, "Roblox")
+
+
+def test_my_own_window_is_never_a_target():
+    assert target_at(100, 400, out=Desktop()) is None
 
 
 def test_a_config_with_nothing_to_do_says_so():

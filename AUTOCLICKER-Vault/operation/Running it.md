@@ -12,12 +12,13 @@ launcher, which runs **Python 3.12**
 From a terminal it is `py Autoclicker.py` — not `python`. See
 [[python is not py on this machine]].
 
-## Libraries (v1.5)
+## Libraries
 
-pyautogui, pynput and pywin32, all installed in Python 3.12:
+Since #16 only **pynput** (pyautogui and pywin32 are no longer used); it is
+installed in both interpreters on this machine:
 
 ```
-py -m pip install pyautogui pynput pywin32
+py -m pip install pynput
 ```
 
 ## Hotkeys

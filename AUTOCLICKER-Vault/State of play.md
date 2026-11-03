@@ -24,8 +24,9 @@ is built on top of it yet.
   down — [[ADR 003 - Keys go in sequence or together with the click]]. A start
   with nothing to do is refused with NADA PARA FAZER.
 - **Statistics**: total clicks, real clicks per second, time active.
-- **Target window**: meant to click a window in the background without moving
-  my mouse — see bugs 1 to 3, it does not do that yet.
+- **Target window**: with the mouse over a point of the game, F6 clicks that
+  window at that point in the background, without moving my mouse (#16).
+  Games may ignore it — [[A game may ignore a posted click]].
 
 ## Known bugs
 
@@ -33,13 +34,11 @@ Found by reading the code before touching it, and reproduced where I could
 without clicking anything for real (the click was replaced by a counter). They
 get fixed after the new features, each in its own pull request.
 
-1. **The target-window click lands in the wrong place.** It posts the cursor's
-   *screen* coordinates as if they were *client* coordinates, and posts them to
-   the top-level frame, while the control under the cursor is usually a child
-   window. *Read in the code.*
-2. **Starting the target mode with the button targets the autoclicker
-   itself.** The target is `GetForegroundWindow()` at the moment of the start,
-   which is this window when I click INICIAR instead of pressing F6. *Read.*
+1. ~~The target-window click lands in the wrong place.~~ *Measured:* aimed at
+   (100, 80) of a child, it arrived at (428, 431) of the frame. **Fixed in
+   #16** — [[A posted click is read in the window's own coordinates]].
+2. ~~Starting the target mode with the button targets the autoclicker
+   itself.~~ **Fixed in #16**: my own windows are refused, with a message.
 3. ~~A target that is gone keeps counting; a failed post clicks for real at my
    cursor.~~ **Fixed in #5** —
    [[A fallback that clicks for real defeats the background mode]].

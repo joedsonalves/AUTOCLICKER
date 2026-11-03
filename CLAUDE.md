@@ -39,8 +39,8 @@ you are about to change.
 
 ## How it is built
 
-`Autoclicker.py` is still v1.5's window (tkinter; pyautogui and pywin32
-only to capture the target window). `app/` holds what is not the window:
+`Autoclicker.py` is still v1.5's window (tkinter); the only library it
+needs is pynput. `app/` holds what is not the window:
 `winput.py` sends input through SendInput with ctypes (keys by scan code,
 every event tagged as mine), `hooks.py` owns the one keyboard hook (hotkeys
 swallowed, the next key captured for a slot, everything posted to a queue

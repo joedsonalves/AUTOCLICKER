@@ -2,15 +2,12 @@ import os
 import queue
 import tkinter as tk
 from tkinter import filedialog, ttk, messagebox
-import pyautogui
 import threading
 import time
 
-import win32gui
-
 from app import winput
 from app.capture import CaptureError
-from app.clicker import SEQUENCE, TOGETHER, Clicker, ClickerConfig, Target
+from app.clicker import SEQUENCE, TOGETHER, Clicker, ClickerConfig, target_at
 from app.hooks import KeyboardHook, MouseHook, VK_F6, VK_F7, VK_F8, VK_F9, VK_F10
 from app.library import Library, default_name
 from app.player import SPEEDS, Player
@@ -30,8 +27,6 @@ class AutoClickerGUI:
         self.turbo_mode = False
         self.multi_click = 1
         self.target_mode = False
-        self.target_window = None
-        self.target_position = None
 
         # The clicking itself runs in the engine; the window only configures it.
         self.clicker = Clicker(ClickerConfig(interval=self.interval))
@@ -46,10 +41,6 @@ class AutoClickerGUI:
         self.recording = False
         self.playing = False
 
-        # Desabilitar failsafe do pyautogui
-        pyautogui.FAILSAFE = False
-        pyautogui.PAUSE = 0
-        
         # Configurar estilo
         self.setup_styles()
         
@@ -196,7 +187,9 @@ class AutoClickerGUI:
         target_check.pack(padx=15, pady=10)
         
         # Info sobre janela alvo
-        info_text = "Quando ativado: ao iniciar (F6), captura a janela\ne posição do mouse. Cliques ocorrem apenas lá,\nliberando seu mouse para outras tarefas!"
+        info_text = ("Deixe o mouse sobre o ponto do jogo e aperte F6: os cliques\n"
+                     "vão para aquela janela, naquele ponto, sem mexer no seu mouse.\n"
+                     "Alguns jogos (como o Roblox) ignoram cliques em segundo plano.")
         self.target_info = ttk.Label(target_frame, text=info_text, 
                                     style='Info.TLabel', justify='left',
                                     foreground='#aaaaaa')
@@ -475,33 +468,26 @@ class AutoClickerGUI:
         """Ativa/desativa modo janela alvo"""
         self.target_mode = self.target_var.get()
         if not self.target_mode:
-            self.target_window = None
-            self.target_position = None
-            self.target_status_label.config(text="⚪ Nenhuma janela capturada")
-        
+            self.target_status_label.config(text="⚪ Nenhuma janela capturada", foreground='#ffaa00')
+
     def capture_target(self):
-        """Captura a janela ativa e posição do mouse"""
-        try:
-            # Captura posição do mouse
-            self.target_position = pyautogui.position()
-            
-            # Captura janela ativa
-            hwnd = win32gui.GetForegroundWindow()
-            if hwnd:
-                self.target_window = hwnd
-                window_title = win32gui.GetWindowText(hwnd)
-                
-                # Atualiza status
-                status_text = f"🎯 Janela: {window_title[:30]}...\n📍 Posição: ({self.target_position.x}, {self.target_position.y})"
-                self.target_status_label.config(
-                    text=status_text,
-                    foreground='#00ff00'
-                )
-                return True
-        except Exception as e:
-            messagebox.showerror("Erro", f"Erro ao capturar janela: {e}")
-            return False
-        return False
+        """The window under the cursor becomes the target, at the point the cursor is on.
+
+        Pressing F6 with the mouse over the game is how this is meant to be
+        used. With the mouse over the autoclicker itself — clicking INICIAR —
+        there is nothing to aim at, and I say so instead of aiming at myself.
+        """
+        target = target_at(*winput.cursor_pos())
+        if target is None:
+            self.target_status_label.config(
+                text="⚠ Deixe o mouse sobre o ponto do jogo e aperte F6\n"
+                     "(o alvo não pode ser o próprio AutoClicker).", foreground='#ff5555')
+            return None
+        title = target.title if len(target.title) <= 40 else target.title[:39] + "…"
+        self.target_status_label.config(
+            text=f"🎯 Janela: {title or '(sem título)'}\n📍 Ponto ({target.x}, {target.y}) dentro dela",
+            foreground='#00ff00')
+        return target
         
     def update_interval(self, value):
         """Atualiza o intervalo de clique"""
@@ -552,10 +538,10 @@ class AutoClickerGUI:
             return
         # Se modo janela alvo estiver ativo, captura a janela
         if self.target_mode:
-            if not self.capture_target():
+            target = self.capture_target()
+            if target is None:
                 return
-            self.clicker.config.target = Target(
-                self.target_window, self.target_position.x, self.target_position.y)
+            self.clicker.config.target = target
         else:
             self.clicker.config.target = None
 
@@ -973,6 +959,9 @@ class AutoClickerGUI:
         self.root.after(30, self.poll_hotkeys)
 
 def main():
+    # Physical pixels everywhere, before the first window exists. pyautogui
+    # used to do this as a side effect of being imported.
+    winput.make_dpi_aware()
     try:
         root = tk.Tk()
         app = AutoClickerGUI(root)
