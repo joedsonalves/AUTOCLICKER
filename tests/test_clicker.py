@@ -1,28 +1,44 @@
-"""The clicker engine, driven against a fake output: nothing here clicks for real."""
+"""The clicker engine, driven against a fake output: nothing here clicks or types for real."""
 import threading
 import time
 
 import pytest
 
-from app.clicker import Clicker, ClickerConfig, Target
+from app.clicker import SEQUENCE, TOGETHER, Clicker, ClickerConfig, KeySpec, Target
+
+E = KeySpec(0x45, 0x12, False, "E")
+SPACE = KeySpec(0x20, 0x39, False, "Espaço")
+SHIFT = KeySpec(0xA0, 0x2A, False, "Shift esq.")
 
 
 class FakeOut:
-    """Records what a run would have sent."""
+    """Records what a run would have sent, and when."""
 
     def __init__(self, windows=(123,)):
         self.calls = []
+        self.times = []
         self.windows = set(windows)
         self.lock = threading.Lock()
 
-    def click(self, button="left", count=1):
+    def _log(self, call):
         with self.lock:
-            self.calls.append(("click", button, count))
+            self.calls.append(call)
+            self.times.append(time.perf_counter())
+
+    def click(self, button="left", count=1):
+        self._log(("click", button, count))
         return count
 
     def post_click(self, hwnd, x, y, button="left"):
-        with self.lock:
-            self.calls.append(("post", hwnd, x, y, button))
+        self._log(("post", hwnd, x, y, button))
+        return True
+
+    def send_key(self, vk, down, scan=None, extended=None):
+        self._log(("key", vk, "down" if down else "up"))
+        return True
+
+    def post_key(self, hwnd, vk, down, scan=None, extended=None):
+        self._log(("postkey", hwnd, vk, "down" if down else "up"))
         return True
 
     def is_window(self, hwnd):
@@ -31,6 +47,17 @@ class FakeOut:
     def count(self, kind):
         with self.lock:
             return sum(1 for c in self.calls if c[0] == kind)
+
+    def first_cycle(self, length):
+        with self.lock:
+            return self.calls[:length]
+
+    def balanced(self):
+        """Every key that went down came back up."""
+        with self.lock:
+            downs = [c[:-1] for c in self.calls if c[-1] == "down"]
+            ups = [c[:-1] for c in self.calls if c[-1] == "up"]
+        return sorted(downs) == sorted(ups)
 
 
 def run_for(clicker, seconds):
@@ -132,3 +159,128 @@ def test_stopping_by_hand_leaves_no_reason(out):
     run_for(c, 0.03)
     assert c.stop_reason == ""
     assert c.elapsed >= 0.03
+
+
+# --- keys ------------------------------------------------------------------
+
+def one_cycle(out, **cfg):
+    """Run long enough for exactly one cycle, then stop and let the run let go."""
+    c = Clicker(ClickerConfig(interval=5, key_hold=0.01, key_gap=0.01, **cfg), out=out)
+    c.start()
+    time.sleep(0.15)
+    c.stop(wait=1)
+    return c
+
+
+def test_in_sequence_the_click_comes_first_then_each_key_in_order(out):
+    one_cycle(out, keys_enabled=True, keys=(E, SPACE), key_mode=SEQUENCE)
+    assert out.calls == [
+        ("click", "left", 1),
+        ("key", 0x45, "down"), ("key", 0x45, "up"),
+        ("key", 0x20, "down"), ("key", 0x20, "up"),
+    ]
+
+
+def test_in_sequence_with_the_mouse_off_only_keys_go_out(out):
+    one_cycle(out, mouse_enabled=False, keys_enabled=True, keys=(E, SPACE))
+    assert out.count("click") == 0
+    assert [c[1:] for c in out.calls] == [(0x45, "down"), (0x45, "up"), (0x20, "down"), (0x20, "up")]
+
+
+def test_together_holds_every_key_around_the_click_and_lets_go_in_reverse(out):
+    one_cycle(out, keys_enabled=True, keys=(SHIFT, E), key_mode=TOGETHER, clicks_per_cycle=2)
+    assert out.calls == [
+        ("key", 0xA0, "down"), ("key", 0x45, "down"),
+        ("click", "left", 2),
+        ("key", 0x45, "up"), ("key", 0xA0, "up"),
+    ]
+
+
+def test_together_with_the_mouse_off_is_a_chord(out):
+    one_cycle(out, mouse_enabled=False, keys_enabled=True, keys=(SHIFT, E), key_mode=TOGETHER)
+    assert out.calls == [
+        ("key", 0xA0, "down"), ("key", 0x45, "down"),
+        ("key", 0x45, "up"), ("key", 0xA0, "up"),
+    ]
+
+
+def test_keys_switched_off_are_not_pressed_even_when_set(out):
+    one_cycle(out, keys_enabled=False, keys=(E,))
+    assert out.calls == [("click", "left", 1)]
+
+
+def test_a_key_stays_down_for_the_hold_time(out):
+    c = Clicker(ClickerConfig(interval=5, mouse_enabled=False, keys_enabled=True, keys=(E,),
+                              key_hold=0.08), out=out)
+    c.start()
+    time.sleep(0.2)
+    c.stop(wait=1)
+    down, up = out.times[0], out.times[1]
+    assert up - down >= 0.079
+
+
+def test_the_gap_comes_before_every_key_of_a_sequence(out):
+    c = Clicker(ClickerConfig(interval=5, keys_enabled=True, keys=(E, SPACE),
+                              key_hold=0.0, key_gap=0.06), out=out)
+    c.start()
+    time.sleep(0.3)
+    c.stop(wait=1)
+    click, e_down, e_up, space_down = out.times[0], out.times[1], out.times[2], out.times[3]
+    assert e_down - click >= 0.059
+    assert space_down - e_up >= 0.059
+
+
+def test_stopping_in_the_middle_of_a_hold_releases_the_key(out):
+    c = Clicker(ClickerConfig(interval=5, mouse_enabled=False, keys_enabled=True, keys=(E,),
+                              key_hold=5), out=out)
+    c.start()
+    time.sleep(0.05)
+    assert out.calls == [("key", 0x45, "down")]
+    t0 = time.perf_counter()
+    c.stop(wait=1)
+    assert out.calls[-1] == ("key", 0x45, "up")
+    assert time.perf_counter() - t0 < 0.1
+    assert out.balanced()
+
+
+def test_stopping_a_chord_releases_every_key(out):
+    c = Clicker(ClickerConfig(interval=5, keys_enabled=True, keys=(SHIFT, E, SPACE),
+                              key_mode=TOGETHER, key_hold=5), out=out)
+    c.start()
+    time.sleep(0.05)
+    c.stop(wait=1)
+    assert out.balanced()
+    assert [c[1] for c in out.calls if c[-1] == "up"] == [0x20, 0x45, 0xA0]
+
+
+def test_restarting_lets_the_last_run_release_before_pressing_again(out):
+    c = Clicker(ClickerConfig(interval=5, mouse_enabled=False, keys_enabled=True, keys=(E,),
+                              key_hold=5), out=out)
+    c.start()
+    time.sleep(0.05)
+    c.start()
+    time.sleep(0.05)
+    c.stop(wait=1)
+    assert [x[2] for x in out.calls] == ["down", "up", "down", "up"]
+
+
+def test_keys_go_to_the_background_target_as_posted_messages(out):
+    one_cycle(out, keys_enabled=True, keys=(E,), target=Target(123, 5, 6))
+    assert out.calls == [
+        ("post", 123, 5, 6, "left"),
+        ("postkey", 123, 0x45, "down"), ("postkey", 123, 0x45, "up"),
+    ]
+
+
+def test_key_presses_are_counted(out):
+    c = one_cycle(out, keys_enabled=True, keys=(E, SPACE))
+    assert c.keys == 2
+    assert c.clicks == 1
+
+
+def test_a_config_with_nothing_to_do_says_so():
+    assert not ClickerConfig(mouse_enabled=False).has_work
+    assert not ClickerConfig(mouse_enabled=False, keys_enabled=True, keys=()).has_work
+    assert not ClickerConfig(mouse_enabled=False, keys_enabled=False, keys=(E,)).has_work
+    assert ClickerConfig(mouse_enabled=False, keys_enabled=True, keys=(E,)).has_work
+    assert ClickerConfig().has_work

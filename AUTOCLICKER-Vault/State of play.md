@@ -17,6 +17,10 @@ is built on top of it yet.
 - **Turbo**: 1 to 10 clicks per cycle.
 - Since #5 the clicking runs in `app/clicker.py`, one thread and one stop
   event per run; the window only configures it and reads its counters.
+- Since #6 the engine also presses keys, in sequence or together with the
+  click, and never leaves one down —
+  [[ADR 003 - Keys go in sequence or together with the click]]. The window
+  does not offer it yet.
 - **Statistics**: total clicks, real clicks per second, time active.
 - **Target window**: meant to click a window in the background without moving
   my mouse — see bugs 1 to 3, it does not do that yet.

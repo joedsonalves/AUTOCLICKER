@@ -14,7 +14,7 @@ date: 2026-11-03
 |---|---|---|
 | Tk main loop | at launch | the window; every 30 ms it takes hotkey actions off a queue |
 | keyboard hook (pynput) | at launch | F6/F7/F8 swallowed and posted to the queue — since #4 |
-| clicker run (`app/clicker.py`) | every start | one cycle of clicks, then `time.sleep(interval)`, until its own stop event — since #5 |
+| clicker run (`app/clicker.py`) | every start | one cycle of clicks and keys, then wait the interval in 20 ms slices, until its own stop event — since #5 |
 | CPS | every start | once a second: clicks since the last second → label |
 | timer | every start | once a second: elapsed time → label |
 
@@ -32,7 +32,7 @@ date: 2026-11-03
 |---|---|
 | `winput.py` | everything that leaves for the mouse and the keyboard: SendInput (keys by scan code, clicks, wheel, absolute moves), messages posted to a window, the window under a point, key names in pt-BR, DPI awareness |
 | `hooks.py` | the one keyboard hook: hotkeys swallowed and posted to a queue, my own tagged keys ignored |
-| `clicker.py` | the clicker engine: `ClickerConfig` (interval, clicks per cycle, button, target), one thread and one stop event per run, counters, and why a run ended by itself |
+| `clicker.py` | the clicker engine: `ClickerConfig` (interval, mouse on/off, clicks per cycle, button, target, keys and how they go), one thread and one stop event per run, counters, why a run ended by itself, and every key it pressed released when it ends — [[ADR 003 - Keys go in sequence or together with the click]] |
 
 The engines take the object that sends input as a parameter — `winput` in the
 app, a fake that records calls in the tests.
