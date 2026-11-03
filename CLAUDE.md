@@ -39,11 +39,13 @@ you are about to change.
 
 ## How it is built
 
-`Autoclicker.py` is still v1.5's window — tkinter, pynput for the hotkeys,
-pynput's mouse controller and pywin32 for the clicks, pyautogui for the
-cursor position. `app/` holds what is not the window; `app/winput.py` sends
-input through SendInput with ctypes (keys by scan code, every event tagged as
-mine). The map is `AUTOCLICKER-Vault/Architecture.md`.
+`Autoclicker.py` is still v1.5's window — tkinter, pynput's mouse
+controller and pywin32 for the clicks, pyautogui for the cursor position.
+`app/` holds what is not the window: `winput.py` sends input through
+SendInput with ctypes (keys by scan code, every event tagged as mine), and
+`hooks.py` owns the one keyboard hook (hotkeys swallowed, posted to a queue
+the window reads in Tk's thread). The map is
+`AUTOCLICKER-Vault/Architecture.md`.
 
 ## Testing
 

@@ -27,11 +27,15 @@ folder up.
 ## Decisions
 
 - [[ADR 001 - Keys go out as scan codes, tagged as mine]]
+- [[ADR 002 - One keyboard hook, decided in its filter]]
 
 ## Traps — each of these puts a click in the wrong place
 
 - [[python is not py on this machine]]
 - [[An arrow key is Num 4 without the extended bit]]
+- [[A hotkey the game also sees does two things]]
+- [[Holding a key repeats it]]
+- [[pynput says ready before the hook exists]]
 
 ## Measurements
 
