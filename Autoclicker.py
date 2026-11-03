@@ -1,10 +1,12 @@
+import queue
 import tkinter as tk
 from tkinter import ttk, messagebox
 import pyautogui
 import threading
 import time
-from pynput import keyboard
 from pynput.mouse import Button, Controller
+
+from app.hooks import KeyboardHook, VK_F6, VK_F7, VK_F8
 import win32gui
 import win32con
 import win32api
@@ -40,8 +42,7 @@ class AutoClickerGUI:
         # Criar interface com scrollbar
         self.create_widgets()
         
-        # Configurar listener de teclado
-        self.setup_keyboard_listener()
+        self.setup_hotkeys()
         
     def setup_styles(self):
         style = ttk.Style()
@@ -453,26 +454,35 @@ class AutoClickerGUI:
         """Atualiza contador de cliques na interface"""
         self.clicks_label.config(text=str(self.click_count))
         
-    def setup_keyboard_listener(self):
-        """Configura o listener de teclado para atalhos"""
-        def on_press(key):
+    def setup_hotkeys(self):
+        """F6, F7 and F8 come in through the keyboard hook and wait in a queue.
+
+        The hook runs on its own thread and must not touch Tk, so it only
+        posts an action; I take it off the queue here, in Tk's thread. F7 and
+        F8 keep repeating while held, F6 toggles once per press.
+        """
+        self.hotkey_queue = queue.SimpleQueue()
+        self.hotkeys = KeyboardHook(
+            self.hotkey_queue.put,
+            {VK_F6: "toggle", VK_F7: "faster", VK_F8: "slower"},
+            repeating=(VK_F7, VK_F8),
+        )
+        self.hotkeys.start()
+        self.root.after(30, self.poll_hotkeys)
+
+    def poll_hotkeys(self):
+        while True:
             try:
-                if key == keyboard.Key.f6:
-                    self.root.after(0, self.toggle_clicking)
-                elif key == keyboard.Key.f7:
-                    current = self.interval_slider.get()
-                    new_value = max(1, current - 10)
-                    self.root.after(0, lambda: self.interval_slider.set(new_value))
-                elif key == keyboard.Key.f8:
-                    current = self.interval_slider.get()
-                    new_value = min(1000, current + 10)
-                    self.root.after(0, lambda: self.interval_slider.set(new_value))
-            except AttributeError:
-                pass
-                
-        listener = keyboard.Listener(on_press=on_press)
-        listener.daemon = True
-        listener.start()
+                action = self.hotkey_queue.get_nowait()
+            except queue.Empty:
+                break
+            if action == "toggle":
+                self.toggle_clicking()
+            elif action == "faster":
+                self.interval_slider.set(max(1, self.interval_slider.get() - 10))
+            elif action == "slower":
+                self.interval_slider.set(min(1000, self.interval_slider.get() + 10))
+        self.root.after(30, self.poll_hotkeys)
 
 def main():
     try:

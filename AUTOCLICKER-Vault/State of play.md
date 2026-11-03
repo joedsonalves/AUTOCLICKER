@@ -11,7 +11,9 @@ is built on top of it yet.
 ## What works
 
 - **F6** starts and stops clicking at the cursor; **F7** and **F8** move the
-  interval 10 ms down or up (1 to 1000 ms).
+  interval 10 ms down or up (1 to 1000 ms). Since #4 the three come from one
+  keyboard hook that swallows them —
+  [[ADR 002 - One keyboard hook, decided in its filter]].
 - **Turbo**: 1 to 10 clicks per cycle.
 - **Statistics**: total clicks, real clicks per second, time active.
 - **Target window**: meant to click a window in the background without moving
@@ -43,7 +45,8 @@ get fixed after the new features, each in its own pull request.
    — see [[2026-11-03 - Waits on this machine]].
 6. **Closing the window while clicking spills `RuntimeError: main thread is
    not in main loop`** from the CPS and timer threads, which call Tk from their
-   own threads. *Reproduced* with the real main loop.
+   own threads. *Reproduced* with the real main loop. (The hotkey listener
+   did the same; since #4 hotkeys reach Tk through a queue.)
 7. **"CPS Real" keeps showing the last partial second after I stop.**
    *Reproduced:* 4 CPS on the label, clicker stopped.
 8. **Turning turbo off leaves the slider at its old value.** `Scale.set(1)`
@@ -53,11 +56,12 @@ get fixed after the new features, each in its own pull request.
    imports are at the top of the file, outside the `try` in `main()` that is
    meant to catch them — and [[python is not py on this machine]] shows how
    easy that error is to hit. *Read.*
-10. **F6–F8 also reach the app in focus.** F7 in Chrome or Edge asks to turn on
-    caret browsing; F9, about to become a hotkey, opens Roblox's developer
-    console. *Read.*
+10. ~~F6–F8 also reach the app in focus.~~ **Fixed in #4** — the hook swallows
+    its hotkeys: [[A hotkey the game also sees does two things]].
 11. **The content does not follow the window's width** — the scrollable frame
     is never stretched to the canvas. *Read.*
+12. ~~Holding F6 toggles the clicker at the keyboard's repeat rate.~~ Found
+    while writing the hook; **fixed in #4** — [[Holding a key repeats it]].
 
 ### A hypothesis that was wrong
 
