@@ -33,6 +33,7 @@ date: 2026-11-03
 | `winput.py` | everything that leaves for the mouse and the keyboard: SendInput (keys by scan code, clicks, wheel, absolute moves), messages posted to a window, the window under a point, key names in pt-BR, DPI awareness |
 | `hooks.py` | the one keyboard hook: hotkeys swallowed and posted to a queue, the next key captured for a slot, my own tagged keys ignored |
 | `capture.py` | what a capture is (moves, buttons, wheel, keys, each at `t` seconds) and its file: JSON, one event per line, read strictly — [[ADR 004 - A capture is JSON, one event per line]] |
+| `library.py` | the `CAPTURA/` folder: list (newest first), save (atomic, valid Windows names), load, delete, import a file from elsewhere after checking it — [[ADR 005 - CAPTURA lives next to the program]] |
 | `clicker.py` | the clicker engine: `ClickerConfig` (interval, mouse on/off, clicks per cycle, button, target, keys and how they go), one thread and one stop event per run, counters, why a run ended by itself, and every key it pressed released when it ends — [[ADR 003 - Keys go in sequence or together with the click]] |
 
 The engines take the object that sends input as a parameter — `winput` in the
