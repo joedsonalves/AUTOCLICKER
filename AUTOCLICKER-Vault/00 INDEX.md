@@ -34,6 +34,7 @@ folder up.
 - [[ADR 006 - The recorder leaves my window out, and never a release]]
 - [[ADR 007 - Playback keeps the recording's clock]]
 - [[ADR 008 - One thing drives the input at a time]]
+- [[ADR 009 - The new face is customtkinter, one palette]]
 
 ## Traps — each of these puts a click in the wrong place
 

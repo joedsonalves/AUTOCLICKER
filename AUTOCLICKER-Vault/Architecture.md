@@ -41,6 +41,10 @@ date: 2026-11-03
 | `library.py` | the `CAPTURA/` folder: list (newest first), save (atomic, valid Windows names), load, delete, import a file from elsewhere after checking it — [[ADR 005 - CAPTURA lives next to the program]] |
 | `clicker.py` | the clicker engine: `ClickerConfig` (interval, mouse on/off, clicks per cycle, button, target, keys and how they go), one thread and one stop event per run, counters, why a run ended by itself, and every key it pressed released when it ends — [[ADR 003 - Keys go in sequence or together with the click]] |
 
+`app/gui/` is the new face, being built piece by piece (#19 on): `theme.py`
+(palette, type, spacing) and `widgets.py` (card, stepper, stat tile, pill,
+buttons, switches, segmented choices) — [[ADR 009 - The new face is customtkinter, one palette]].
+
 The engines take the object that sends input as a parameter — `winput` in the
 app, a fake that records calls in the tests. `KeySpec` (virtual key, scan code,
 extended bit, pt-BR name) lives in `winput` and is the one way a key travels
