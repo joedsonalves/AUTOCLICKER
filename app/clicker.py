@@ -23,12 +23,11 @@ import time
 from dataclasses import dataclass
 
 from . import winput
+from .timing import wait_until
 from .winput import KeySpec
 
 SEQUENCE = "sequence"
 TOGETHER = "together"
-
-_SLICE = 0.02  # how often a wait looks at its stop event
 
 
 @dataclass
@@ -78,19 +77,8 @@ class _Run:
         self.thread: threading.Thread | None = None
 
     def wait(self, seconds: float) -> bool:
-        """Sleep, looking at the stop event as I go. False if the run was stopped.
-
-        The end is absolute, so the overshoot of each short sleep does not
-        add up; and it is never Event.wait, which cannot wait less than a
-        15.6 ms tick on Windows.
-        """
-        end = time.perf_counter() + seconds
-        while not self.stop.is_set():
-            remaining = end - time.perf_counter()
-            if remaining <= 0:
-                return True
-            time.sleep(min(remaining, _SLICE))
-        return False
+        """Sleep, looking at the stop event as I go. False if the run was stopped."""
+        return wait_until(time.perf_counter() + seconds, self.stop)
 
 
 class Clicker:

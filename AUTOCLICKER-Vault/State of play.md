@@ -82,6 +82,7 @@ left stale, which is bug 7.
 2. The Captura tab: F9 records, F10 plays, Salvar writes to `CAPTURA/`, a
    dropdown lists what is saved. The file format is done (#9 —
    [[ADR 004 - A capture is JSON, one event per line]]), the folder (#10 —
-   [[ADR 005 - CAPTURA lives next to the program]]) and the recorder (#11 —
-   [[ADR 006 - The recorder leaves my window out, and never a release]]).
+   [[ADR 005 - CAPTURA lives next to the program]]), the recorder (#11 —
+   [[ADR 006 - The recorder leaves my window out, and never a release]]) and
+   the player (#12 — [[ADR 007 - Playback keeps the recording's clock]]).
 3. Then the new face, and every bug above.
