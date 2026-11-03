@@ -14,8 +14,8 @@ From a terminal it is `py Autoclicker.py` — not `python`. See
 
 ## Libraries
 
-Since #16 only **pynput** (pyautogui and pywin32 are no longer used); it is
-installed in both interpreters on this machine. `requirements.txt` lists it:
+**pynput** and **customtkinter** (pyautogui and pywin32 left in #16); both are
+installed in both interpreters on this machine. `requirements.txt` lists them:
 
 ```
 py -m pip install -r requirements.txt
@@ -28,9 +28,9 @@ is running, and the exact pip line for that Python (#18).
 
 | Key | What it does |
 |---|---|
-| F6 | start / stop |
-| F7 | faster (interval −10 ms), repeats while held |
-| F8 | slower (interval +10 ms), repeats while held |
+| F6 | start / stop the clicker |
+| F7 | a fifth faster (100 → 80 ms), repeats while held |
+| F8 | a quarter slower (100 → 125 ms), repeats while held |
 | F9 | start / stop recording (Captura) |
 | F10 | play / stop the current capture; while recording, stop and play it |
 
@@ -53,8 +53,14 @@ first; *Abrir pasta* opens it in Explorer.
 
 ## Keys in the clicker
 
-In TECLADO: tick *Apertar teclas*, choose *Quantas teclas*, click each slot and
-press the key it should hold (Esc gives up; F6–F10 are refused). *Em sequência*
-clicks first and then presses the keys one after the other; *Junto com o
-clique* holds them while it clicks. Untick *Clicar com o mouse* to run the keys
-alone.
+In *Teclado*: switch on *Apertar teclas*, choose *Quantas teclas*, click each
+slot and press the key it should hold (Esc gives up; F6–F10 are refused; a
+right click clears a slot). *Em sequência* clicks first and then presses the
+keys one after the other; *Junto com o clique* holds them while it clicks.
+Switch off *Clicar com o mouse* to run the keys alone.
+
+## The background window
+
+*Onde clicar → Janela em 2º plano*, then *Definir alvo (3 s)* and point at the
+game within three seconds — or press F6 with the mouse over it. The clicks go
+to that window without moving the mouse. Games may ignore them.

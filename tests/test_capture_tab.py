@@ -15,13 +15,9 @@ class Host:
         return lambda *a: self.calls.append((name,) + a)
 
 
-@pytest.fixture(scope="module")
-def root():
-    t.apply()
-    window = ctk.CTk()
-    window.withdraw()
-    yield window
-    window.destroy()
+@pytest.fixture
+def root(tk_root):
+    return tk_root
 
 
 @pytest.fixture

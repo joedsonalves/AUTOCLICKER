@@ -39,14 +39,14 @@ you are about to change.
 
 ## How it is built
 
-`Autoclicker.py` is still v1.5's window (tkinter); the only library it
-needs is pynput. `app/` holds what is not the window:
-`winput.py` sends input through SendInput with ctypes (keys by scan code,
-every event tagged as mine), `hooks.py` owns the one keyboard hook (hotkeys
-swallowed, the next key captured for a slot, everything posted to a queue
-the window reads in Tk's thread), and
-`clicker.py` is the clicker engine (one thread and one stop event per run).
-The map is `AUTOCLICKER-Vault/Architecture.md`.
+v3.0. `Autoclicker.py` only starts it. `app/gui/` is the window
+(customtkinter): `app.py` owns the engines, the hooks and the state, and the
+two tabs are views. `app/` holds the engines: `winput.py` sends input through
+SendInput with ctypes (keys by scan code, every event tagged as mine),
+`hooks.py` owns the keyboard hook and the on-demand mouse hook, `clicker.py`,
+`recorder.py` and `player.py` run on threads of their own, `capture.py` and
+`library.py` are the capture file and the CAPTURA folder. Libraries: pynput
+and customtkinter. The map is `AUTOCLICKER-Vault/Architecture.md`.
 
 ## Testing
 

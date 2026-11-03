@@ -29,26 +29,39 @@ KEY_SLOTS = 10
 EMPTY = "—"
 
 
-class ClickerTab(ctk.CTkScrollableFrame):
+class ClickerTab(ctk.CTkFrame):
+    """The settings scroll; the start button and the numbers stay put under them.
+
+    The first version put the button at the end of the scroll, where v1.5 had
+    it too: on an 880-pixel window the one thing I press every time was below
+    the fold.
+    """
+
     def __init__(self, master, host):
-        super().__init__(master, fg_color="transparent", corner_radius=0,
-                         scrollbar_button_color=t.SURFACE_3,
-                         scrollbar_button_hover_color=t.BORDER)
+        super().__init__(master, fg_color="transparent")
         self.host = host
-        self.columnconfigure(0, weight=1)
         self.slot_keys: list[KeySpec | None] = [None] * KEY_SLOTS
         self.interval_ms = 100
         self._waiting_slot: int | None = None
 
+        bar = ctk.CTkFrame(self, fg_color="transparent")
+        bar.pack(side="bottom", fill="x", padx=(0, 12), pady=(10, 8))
+        bar.columnconfigure(0, weight=1)
+        self.scroll = ctk.CTkScrollableFrame(self, fg_color="transparent", corner_radius=0,
+                                             scrollbar_button_color=t.SURFACE_3,
+                                             scrollbar_button_hover_color=t.BORDER)
+        self.scroll.pack(side="top", fill="both", expand=True)
+        self.scroll.columnconfigure(0, weight=1)
+
         self._speed_card().grid(row=0, column=0, sticky="ew", pady=(0, t.GAP))
         self._mouse_card().grid(row=1, column=0, sticky="ew", pady=(0, t.GAP))
-        self._keys_card().grid(row=2, column=0, sticky="ew", pady=(0, t.GAP))
-        self.start_button = big_button(self, "", host.toggle_clicker, t.GO, t.GO_HOVER)
-        self.start_button.grid(row=3, column=0, sticky="ew")
-        self.start_hint = hint(self, "")
-        self.start_hint.grid(row=4, column=0, sticky="ew", pady=(6, 0))
+        self._keys_card().grid(row=2, column=0, sticky="ew", pady=(0, 4))
+        self.start_button = big_button(bar, "", host.toggle_clicker, t.GO, t.GO_HOVER)
+        self.start_button.grid(row=0, column=0, sticky="ew")
+        self.start_hint = hint(bar, "")
+        self.start_hint.grid(row=1, column=0, sticky="ew", pady=(6, 0))
         self.start_hint.grid_remove()
-        self._stats_row().grid(row=5, column=0, sticky="ew", pady=(t.GAP, t.GAP))
+        self._stats_row(bar).grid(row=2, column=0, sticky="ew", pady=(10, 0))
         self.set_running(False)
         self.set_interval(100)
         self._show_slots()
@@ -57,7 +70,7 @@ class ClickerTab(ctk.CTkScrollableFrame):
     # --- the cards ----------------------------------------------------------
 
     def _speed_card(self) -> Card:
-        card = Card(self, "Velocidade", "F7 acelera e F8 desacelera, mesmo com o jogo em foco.")
+        card = Card(self.scroll, "Velocidade", "F7 acelera e F8 desacelera, mesmo com o jogo em foco.")
         b = card.body
         self.interval_label = ctk.CTkLabel(b, text="", font=t.font(30, "bold", t.NUMBERS),
                                            text_color=t.TEXT, anchor="w")
@@ -87,7 +100,7 @@ class ClickerTab(ctk.CTkScrollableFrame):
         return card
 
     def _mouse_card(self) -> Card:
-        card = Card(self, "Mouse", accent=t.PLAY)
+        card = Card(self.scroll, "Mouse", accent=t.PLAY)
         b = card.body
         self.mouse_switch = switch(b, "Clicar com o mouse", self.apply, on=True)
         self.mouse_switch.grid(row=0, column=0, columnspan=2, sticky="w")
@@ -116,7 +129,7 @@ class ClickerTab(ctk.CTkScrollableFrame):
         return card
 
     def _keys_card(self) -> Card:
-        card = Card(self, "Teclado", "Teclas a cada ciclo, junto com o clique ou sozinhas.",
+        card = Card(self.scroll, "Teclado", "Teclas a cada ciclo, junto com o clique ou sozinhas.",
                     accent=t.WARN)
         b = card.body
         self.keys_switch = switch(b, "Apertar teclas", self.apply)
@@ -162,8 +175,8 @@ class ClickerTab(ctk.CTkScrollableFrame):
                                                           sticky="ew", pady=(10, 0))
         return card
 
-    def _stats_row(self) -> ctk.CTkFrame:
-        row = ctk.CTkFrame(self, fg_color="transparent")
+    def _stats_row(self, master) -> ctk.CTkFrame:
+        row = ctk.CTkFrame(master, fg_color="transparent")
         self.stat_clicks = StatTile(row, "Cliques")
         self.stat_keys = StatTile(row, "Teclas")
         self.stat_cps = StatTile(row, "CPS real", "0,0")

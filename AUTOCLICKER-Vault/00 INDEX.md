@@ -54,6 +54,9 @@ folder up.
 - [[Closing with a key held leaves it held]]
 - [[A message about a failed import must come before the import]]
 - [[A pipe hid a red test]]
+- [[Tk ignores set on a disabled Scale]]
+- [[A frame in a canvas does not follow its width]]
+- [[One Tk per process, even in the tests]]
 
 ## Measurements
 
