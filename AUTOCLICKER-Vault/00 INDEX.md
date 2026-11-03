@@ -46,10 +46,12 @@ folder up.
 - [[A fallback that clicks for real defeats the background mode]]
 - [[AltGr is two keys]]
 - [[A mouse move of zero pixels never happened]]
+- [[Sleeping after each click loses the rate]]
 
 ## Measurements
 
 - [[2026-11-03 - Waits on this machine]] — what `time.sleep` and `Event.wait` really take, and the rate v1.5 really reaches
+- [[2026-11-03 - The rate before and after the absolute schedule]] — 629/s → 1000/s at 1 ms, 100% everywhere
 
 ## Operation
 

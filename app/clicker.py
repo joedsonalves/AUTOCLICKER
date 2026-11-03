@@ -135,12 +135,25 @@ class Clicker:
             run.thread.join(wait)
 
     def _loop(self, run: _Run) -> None:
+        # Cycle n is due at start + n × interval. Sleeping the interval after
+        # each cycle added the cycle and the sleep's overshoot to every one:
+        # 629 clicks a second at "1 ms". On an absolute schedule a late cycle
+        # is paid back by the next wait instead.
+        due = time.perf_counter()
         try:
             while not run.stop.is_set():
                 cfg = self.config
                 if not self._cycle(run, cfg):
                     break
-                run.wait(cfg.interval)
+                due += cfg.interval
+                now = time.perf_counter()
+                if now - due > max(2 * cfg.interval, 0.005):
+                    # Far behind — a long sequence of keys, the machine busy for
+                    # a moment: start counting from now rather than fire the
+                    # missed cycles all at once.
+                    due = now
+                if not wait_until(due, run.stop):
+                    break
         finally:
             for key, hwnd in reversed(run.held):
                 self._send_key(key, False, hwnd)

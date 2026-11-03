@@ -154,6 +154,25 @@ def test_the_interval_can_change_while_running(out):
     assert len(out.calls) >= 10
 
 
+@pytest.mark.parametrize("interval,low,high", [(0.002, 470, 520), (0.005, 190, 205), (0.02, 48, 52)])
+def test_the_rate_is_the_one_i_set(out, interval, low, high):
+    # v1.5 slept the interval after each click: 629 a second at 1 ms, 376 at 2 ms.
+    c = Clicker(ClickerConfig(interval=interval), out=out)
+    run_for(c, 1.0)
+    assert low <= out.count("click") <= high
+
+
+def test_a_long_cycle_does_not_turn_into_a_burst_of_catch_up_clicks(out):
+    # A sequence of keys longer than the interval: the clicker starts counting
+    # again from now instead of firing the cycles it missed back to back.
+    c = Clicker(ClickerConfig(interval=0.005, keys_enabled=True, keys=(E,), key_hold=0.05,
+                              key_gap=0.0), out=out)
+    run_for(c, 0.5)
+    clicks = [t for call, t in zip(out.calls, out.times) if call[0] == "click"]
+    gaps = [b - a for a, b in zip(clicks, clicks[1:])]
+    assert min(gaps) >= 0.045
+
+
 def test_stopping_by_hand_leaves_no_reason(out):
     c = Clicker(ClickerConfig(interval=0.01), out=out)
     run_for(c, 0.03)
