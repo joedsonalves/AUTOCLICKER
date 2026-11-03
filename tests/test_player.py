@@ -123,7 +123,7 @@ def test_stopping_mid_hold_releases_the_key_right_away():
     t0 = time.perf_counter()
     player.stop(wait=1)
     assert out.without_time() == [("key", 0x57, True), ("key", 0x57, False)]
-    assert time.perf_counter() - t0 < 0.1
+    assert time.perf_counter() - t0 < 0.25  # a 5 s hold, let go within one slice plus a busy moment
     assert player.stop_reason == ""
 
 

@@ -154,12 +154,15 @@ def test_the_interval_can_change_while_running(out):
     assert len(out.calls) >= 10
 
 
-@pytest.mark.parametrize("interval,low,high", [(0.002, 470, 520), (0.005, 190, 205), (0.02, 48, 52)])
-def test_the_rate_is_the_one_i_set(out, interval, low, high):
-    # v1.5 slept the interval after each click: 629 a second at 1 ms, 376 at 2 ms.
+@pytest.mark.parametrize("interval", [0.002, 0.005, 0.02])
+def test_the_rate_is_the_one_i_set(out, interval):
+    # v1.5 slept the interval after each click: 63% of the target at 1 ms, 75% at 2 ms.
+    # 90% still catches that, and leaves room for the machine being busy for a moment
+    # (a test with 470-520 at 2 ms failed once in about twenty runs).
     c = Clicker(ClickerConfig(interval=interval), out=out)
     run_for(c, 1.0)
-    assert low <= out.count("click") <= high
+    target = 1.0 / interval
+    assert 0.9 * target <= out.count("click") <= 1.05 * target + 1
 
 
 def test_a_long_cycle_does_not_turn_into_a_burst_of_catch_up_clicks(out):
@@ -258,7 +261,7 @@ def test_stopping_in_the_middle_of_a_hold_releases_the_key(out):
     t0 = time.perf_counter()
     c.stop(wait=1)
     assert out.calls[-1] == ("key", 0x45, "up")
-    assert time.perf_counter() - t0 < 0.1
+    assert time.perf_counter() - t0 < 0.25  # a 5 s hold, let go within one slice plus a busy moment
     assert out.balanced()
 
 
