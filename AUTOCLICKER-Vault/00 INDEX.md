@@ -31,6 +31,7 @@ folder up.
 - [[ADR 003 - Keys go in sequence or together with the click]]
 - [[ADR 004 - A capture is JSON, one event per line]]
 - [[ADR 005 - CAPTURA lives next to the program]]
+- [[ADR 006 - The recorder leaves my window out, and never a release]]
 
 ## Traps — each of these puts a click in the wrong place
 
@@ -42,6 +43,7 @@ folder up.
 - [[A sleeping loop wakes into the next run]]
 - [[A fallback that clicks for real defeats the background mode]]
 - [[AltGr is two keys]]
+- [[A mouse move of zero pixels never happened]]
 
 ## Measurements
 
