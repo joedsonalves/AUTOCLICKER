@@ -59,4 +59,6 @@ cursor. Run it under both interpreters before a pull request:
 Double-click `Autoclicker.py`, or `py Autoclicker.py` from a terminal. Not
 `python`: on this machine it resolves to another program's venv first, with
 different libraries (`traps/python is not py on this machine.md`). The code
-has to work under both.
+has to work under both. Libraries: `py -m pip install -r requirements.txt`;
+a missing one is reported by `app/requirements.py`, which must stay
+standard-library only.

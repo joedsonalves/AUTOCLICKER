@@ -55,10 +55,8 @@ get fixed after the new features, each in its own pull request.
 8. **Turning turbo off leaves the slider at its old value.** `Scale.set(1)`
    runs after the scale is disabled, and Tk ignores `set` on a disabled scale.
    *Reproduced:* 5 and "5x" with turbo off.
-9. **The friendly "libraries not installed" message never appears.** The
-   imports are at the top of the file, outside the `try` in `main()` that is
-   meant to catch them — and [[python is not py on this machine]] shows how
-   easy that error is to hit. *Read.*
+9. ~~The friendly "libraries not installed" message never appears.~~ **Fixed
+   in #18** — [[A message about a failed import must come before the import]].
 10. ~~F6–F8 also reach the app in focus.~~ **Fixed in #4** — the hook swallows
     its hotkeys: [[A hotkey the game also sees does two things]].
 11. **The content does not follow the window's width** — the scrollable frame

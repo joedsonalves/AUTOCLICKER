@@ -146,8 +146,10 @@ def test_a_capture_with_no_duration_cannot_flood_the_input_in_a_loop():
         time.sleep(0.001)
     player.stop(wait=1)
     # The fake clock runs ahead while the player sleeps, so check the rate, not a total.
+    # +2: the pass that had just begun when it stopped, and the float sum of the clock
+    # (929 passes against 46.3999999/0.05 + 1 failed once with a margin of 1).
     passes, elapsed = len(out.calls), clock()
-    assert passes <= elapsed / MIN_PASS + 1
+    assert passes <= elapsed / MIN_PASS + 2
 
 
 def test_an_empty_capture_just_finishes():
