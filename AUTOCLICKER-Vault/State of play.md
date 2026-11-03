@@ -85,4 +85,7 @@ left stale, which is bug 7.
    [[ADR 005 - CAPTURA lives next to the program]]), the recorder (#11 —
    [[ADR 006 - The recorder leaves my window out, and never a release]]) and
    the player (#12 — [[ADR 007 - Playback keeps the recording's clock]]).
-3. Then the new face, and every bug above.
+3. Then the new face, and every bug above. Bugs fixed: everything but 8 and
+   11, which live in v1.5's widgets and leave with them. The new face started
+   in #19: palette, type and the shared pieces —
+   [[ADR 009 - The new face is customtkinter, one palette]].
