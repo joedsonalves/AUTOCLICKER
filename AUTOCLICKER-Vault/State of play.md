@@ -80,5 +80,6 @@ left stale, which is bug 7.
 
 1. ~~Keys in the autoclicker.~~ Done in #6–#8.
 2. The Captura tab: F9 records, F10 plays, Salvar writes to `CAPTURA/`, a
-   dropdown lists what is saved.
+   dropdown lists what is saved. The file format is done (#9 —
+   [[ADR 004 - A capture is JSON, one event per line]]).
 3. Then the new face, and every bug above.
