@@ -43,7 +43,11 @@ date: 2026-11-03
 
 `app/gui/` is the new face, being built piece by piece (#19 on): `theme.py`
 (palette, type, spacing) and `widgets.py` (card, stepper, stat tile, pill,
-buttons, switches, segmented choices) — [[ADR 009 - The new face is customtkinter, one palette]].
+buttons, switches, segmented choices) — [[ADR 009 - The new face is customtkinter, one palette]];
+`text.py` (pt-BR numbers, plurals, the log scale of the interval slider, the
+F7/F8 steps — no Tk, all tested); `clicker_tab.py`, the Autoclicker tab (#20),
+a view that writes every setting straight into the engine's config and asks
+its host (the window) to start, capture keys and define the target.
 
 The engines take the object that sends input as a parameter — `winput` in the
 app, a fake that records calls in the tests. `KeySpec` (virtual key, scan code,

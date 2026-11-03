@@ -88,4 +88,5 @@ left stale, which is bug 7.
 3. Then the new face, and every bug above. Bugs fixed: everything but 8 and
    11, which live in v1.5's widgets and leave with them. The new face started
    in #19: palette, type and the shared pieces —
-   [[ADR 009 - The new face is customtkinter, one palette]].
+   [[ADR 009 - The new face is customtkinter, one palette]]; the Autoclicker
+   tab is built (#20) and waits for the window.
