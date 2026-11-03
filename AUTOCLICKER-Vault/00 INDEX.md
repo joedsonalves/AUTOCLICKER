@@ -32,6 +32,7 @@ folder up.
 - [[ADR 004 - A capture is JSON, one event per line]]
 - [[ADR 005 - CAPTURA lives next to the program]]
 - [[ADR 006 - The recorder leaves my window out, and never a release]]
+- [[ADR 007 - Playback keeps the recording's clock]]
 
 ## Traps — each of these puts a click in the wrong place
 
