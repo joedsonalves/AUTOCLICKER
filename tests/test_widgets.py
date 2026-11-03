@@ -7,13 +7,9 @@ from app.gui import theme as t  # noqa: E402
 from app.gui.widgets import Pill, StatTile, Stepper  # noqa: E402
 
 
-@pytest.fixture(scope="module")
-def root():
-    t.apply()
-    window = ctk.CTk()
-    window.withdraw()
-    yield window
-    window.destroy()
+@pytest.fixture
+def root(tk_root):
+    return tk_root
 
 
 def test_a_stepper_keeps_its_value_between_its_limits(root):
