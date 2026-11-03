@@ -29,6 +29,7 @@ folder up.
 - [[ADR 001 - Keys go out as scan codes, tagged as mine]]
 - [[ADR 002 - One keyboard hook, decided in its filter]]
 - [[ADR 003 - Keys go in sequence or together with the click]]
+- [[ADR 004 - A capture is JSON, one event per line]]
 
 ## Traps — each of these puts a click in the wrong place
 
