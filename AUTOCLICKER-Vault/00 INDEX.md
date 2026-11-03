@@ -26,11 +26,12 @@ folder up.
 
 ## Decisions
 
-Nothing decided yet beyond what v1.5 already was.
+- [[ADR 001 - Keys go out as scan codes, tagged as mine]]
 
 ## Traps — each of these puts a click in the wrong place
 
 - [[python is not py on this machine]]
+- [[An arrow key is Num 4 without the extended bit]]
 
 ## Measurements
 
