@@ -51,8 +51,10 @@ The map is `AUTOCLICKER-Vault/Architecture.md`.
 ## Testing
 
 `py -m pytest -q` — offline, and nothing in it clicks, types or moves the
-cursor. Run it under both interpreters before a pull request:
-`py -m pytest -q` and `python -m pytest -q`.
+cursor. Before every pull request, `scripts\check.bat` runs it under both
+interpreters and stops on the first red; never ship past a red, and never
+read a test result through a pipe that drops the exit code
+(`traps/A pipe hid a red test.md`).
 
 ## Running it
 
