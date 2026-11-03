@@ -45,10 +45,9 @@ get fixed after the new features, each in its own pull request.
    [[A fallback that clicks for real defeats the background mode]].
 4. ~~Two quick F6 presses run two click loops.~~ *Reproduced:* 1.97 clicks per
    second at 1000 ms. **Fixed in #5** — [[A sleeping loop wakes into the next run]].
-5. **The rate falls short at small intervals.** It sleeps the interval after
-   each click, and a sleep always overshoots. *Measured* with a click that does
-   nothing: 640/s at 1 ms (64%), 407/s at 2 ms, 185/s at 5 ms, 96.7/s at 10 ms
-   — see [[2026-11-03 - Waits on this machine]].
+5. ~~The rate falls short at small intervals~~ (640/s at 1 ms). **Fixed in
+   #15** — 100.0% at every interval from 1 to 100 ms:
+   [[Sleeping after each click loses the rate]].
 6. **Closing the window while clicking spills `RuntimeError: main thread is
    not in main loop`** from the CPS and timer threads, which call Tk from their
    own threads. *Reproduced* with the real main loop. (The hotkey listener

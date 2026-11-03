@@ -6,10 +6,15 @@ import pytest
 
 from app.capture import Button, Capture, Key, Move, Wheel
 from app.player import MIN_PASS, Player
+from app.timing import OVERSHOOT
 
 
 class FakeClock:
-    """A clock that only moves when the player sleeps: every wait is exact and instant."""
+    """A clock that only moves when the player sleeps, instantly.
+
+    Each sleep comes back OVERSHOOT late, the way time.sleep does on this
+    machine, so the waits land where they would for real.
+    """
 
     def __init__(self):
         self.now = 0.0
@@ -21,7 +26,7 @@ class FakeClock:
 
     def sleep(self, seconds):
         with self.lock:
-            self.now += seconds
+            self.now += seconds + OVERSHOOT
 
 
 class FakeOut:
