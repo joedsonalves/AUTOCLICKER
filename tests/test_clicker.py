@@ -66,10 +66,6 @@ def run_for(clicker, seconds):
     clicker.stop()
 
 
-def clicker_threads():
-    return sum(1 for t in threading.enumerate() if t.name == "clicker" and t.is_alive())
-
-
 @pytest.fixture
 def out():
     return FakeOut()
@@ -101,16 +97,20 @@ def test_nothing_is_clicked_after_stop(out):
 
 
 def test_a_quick_stop_and_start_leaves_one_loop_clicking(out):
-    # v1.5 left two loops alive here: the first one was still asleep.
+    # v1.5 left two loops alive here: the first one was still asleep. The two runs'
+    # own threads are checked, not every "clicker" thread in the process.
     c = Clicker(ClickerConfig(interval=0.3), out=out)
     c.start()
     time.sleep(0.05)
+    first = c._last.thread
     c.stop()
     time.sleep(0.05)
     c.start()
+    second = c._last.thread
     time.sleep(0.4)  # the first run's sleep is over by now
-    assert clicker_threads() == 1
-    c.stop()
+    assert not first.is_alive()
+    assert second.is_alive()
+    c.stop(wait=1)
 
 
 def test_a_new_run_counts_from_zero(out):

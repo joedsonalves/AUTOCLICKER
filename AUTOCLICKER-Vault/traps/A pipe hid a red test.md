@@ -27,3 +27,12 @@ code: the rate at 2 ms had to land between 470 and 520 in one second, and two
   "right away" is under 250 ms against a five-second hold.
 
 Found and fixed in #21.
+
+## The gate's first catch
+
+On its first real use (#22) the gate refused to ship: a player test counted
+every thread named "player" in the whole process and found one from another
+test still winding down. Two tests counted threads that way (the player's and
+the clicker's quick restart); both now hold on to the two runs they start and
+check those threads alone. Green three times in a row under both interpreters
+afterwards.

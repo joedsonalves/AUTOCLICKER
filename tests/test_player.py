@@ -159,14 +159,19 @@ def test_an_empty_capture_just_finishes():
 
 
 def test_playing_again_replaces_the_last_playback():
+    # The two runs' own threads, not every "player" thread in the process: another
+    # test's playback still winding down made a count of all of them fail once.
     out = FakeOut()
     player = Player(out=out)
     player.play(Capture(events=[Key(0, 0x57, 0x11, False, True)], duration=5))
     time.sleep(0.05)
+    first = player._last.thread
     player.play(Capture(events=[Move(0, 3, 3)], duration=0.05))
-    time.sleep(0.2)
+    second = player._last.thread
+    second.join(2)
+    first.join(2)
     assert out.without_time() == [("key", 0x57, True), ("key", 0x57, False), ("move", 3, 3)]
-    assert sum(1 for t in threading.enumerate() if t.name == "player" and t.is_alive()) == 0
+    assert not first.is_alive() and not second.is_alive()
 
 
 def test_progress_before_anything_is_played():

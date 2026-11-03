@@ -47,7 +47,9 @@ buttons, switches, segmented choices) — [[ADR 009 - The new face is customtkin
 `text.py` (pt-BR numbers, plurals, the log scale of the interval slider, the
 F7/F8 steps — no Tk, all tested); `clicker_tab.py`, the Autoclicker tab (#20),
 a view that writes every setting straight into the engine's config and asks
-its host (the window) to start, capture keys and define the target.
+its host (the window) to start, capture keys and define the target;
+`capture_tab.py`, the Captura tab (#22), a view of the recorder, the player,
+the current capture and the CAPTURA folder, all owned by the host.
 
 The engines take the object that sends input as a parameter — `winput` in the
 app, a fake that records calls in the tests. `KeySpec` (virtual key, scan code,
