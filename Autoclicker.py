@@ -4,12 +4,11 @@ from tkinter import ttk, messagebox
 import pyautogui
 import threading
 import time
-from pynput.mouse import Button, Controller
 
-from app.hooks import KeyboardHook, VK_F6, VK_F7, VK_F8
 import win32gui
-import win32con
-import win32api
+
+from app.clicker import Clicker, ClickerConfig, Target
+from app.hooks import KeyboardHook, VK_F6, VK_F7, VK_F8
 
 class AutoClickerGUI:
     def __init__(self, root):
@@ -21,17 +20,16 @@ class AutoClickerGUI:
         
         # Variáveis
         self.running = False
-        self.click_count = 0
         self.interval = 0.1
         self.turbo_mode = False
         self.multi_click = 1
         self.target_mode = False
         self.target_window = None
         self.target_position = None
-        
-        # Usa pynput mouse controller
-        self.mouse = Controller()
-        
+
+        # The clicking itself runs in the engine; the window only configures it.
+        self.clicker = Clicker(ClickerConfig(interval=self.interval))
+
         # Desabilitar failsafe do pyautogui
         pyautogui.FAILSAFE = False
         pyautogui.PAUSE = 0
@@ -316,6 +314,8 @@ class AutoClickerGUI:
         """Atualiza o intervalo de clique"""
         interval_ms = int(float(value))
         self.interval = interval_ms / 1000.0
+        self.clicker.config.interval = self.interval
+        self.clicker.config.clicks_per_cycle = self.multi_click if self.turbo_mode else 1
         self.interval_label.config(text=f"{interval_ms} ms")
         
         cps = 1000.0 / interval_ms if interval_ms > 0 else 1000
@@ -352,18 +352,19 @@ class AutoClickerGUI:
         if self.target_mode:
             if not self.capture_target():
                 return
-        
+            self.clicker.config.target = Target(
+                self.target_window, self.target_position.x, self.target_position.y)
+        else:
+            self.clicker.config.target = None
+
         self.running = True
-        self.click_count = 0
         self.start_time = time.time()
-        
+        self.clicker.start()
+
         self.start_button.config(text="⏹ PARAR (F6)", bg='#aa0000', activebackground='#ff0000')
         self.status_label.config(text="● ATIVO", foreground='#00ff00')
-        
+
         # Inicia threads
-        self.click_thread = threading.Thread(target=self.click_loop_optimized, daemon=True)
-        self.click_thread.start()
-        
         self.cps_thread = threading.Thread(target=self.update_real_cps, daemon=True)
         self.cps_thread.start()
         
@@ -373,60 +374,15 @@ class AutoClickerGUI:
     def stop_clicking(self):
         """Para o autoclicker"""
         self.running = False
-        
+        self.clicker.stop()
+
         self.start_button.config(text="▶ INICIAR (F6)", bg='#00aa00', activebackground='#00ff00')
         self.status_label.config(text="● PARADO", foreground='#ffaa00')
-        
-    def click_loop_optimized(self):
-        """Loop de cliques otimizado"""
-        while self.running:
-            if self.turbo_mode and self.multi_click > 1:
-                for _ in range(self.multi_click):
-                    if not self.running:
-                        break
-                    self.perform_click()
-                    self.click_count += 1
-            else:
-                self.perform_click()
-                self.click_count += 1
-            
-            if self.interval > 0:
-                time.sleep(self.interval)
-    
-    def perform_click(self):
-        """Executa clique na posição correta"""
-        try:
-            if self.target_mode and self.target_window and self.target_position:
-                # Clica na janela alvo na posição específica
-                self.click_on_target_window()
-            else:
-                # Clique normal na posição atual do mouse
-                self.mouse.click(Button.left, 1)
-        except:
-            pyautogui.click()
-    
-    def click_on_target_window(self):
-        """Clica na janela alvo sem mover o mouse do usuário"""
-        try:
-            # Verifica se janela ainda existe
-            if not win32gui.IsWindow(self.target_window):
-                return
-            
-            # Converte coordenadas para a janela
-            x, y = self.target_position.x, self.target_position.y
-            
-            # Envia mensagem de clique diretamente para a janela
-            lParam = win32api.MAKELONG(x, y)
-            
-            # Simula mouse down e mouse up
-            win32gui.PostMessage(self.target_window, win32con.WM_LBUTTONDOWN, win32con.MK_LBUTTON, lParam)
-            time.sleep(0.001)  # Pequeno delay
-            win32gui.PostMessage(self.target_window, win32con.WM_LBUTTONUP, 0, lParam)
-            
-        except:
-            # Fallback: clica normalmente
-            self.mouse.click(Button.left, 1)
-    
+
+    @property
+    def click_count(self):
+        return self.clicker.clicks
+
     def update_real_cps(self):
         """Atualiza CPS real em tempo real"""
         last_count = 0
@@ -482,6 +438,11 @@ class AutoClickerGUI:
                 self.interval_slider.set(max(1, self.interval_slider.get() - 10))
             elif action == "slower":
                 self.interval_slider.set(min(1000, self.interval_slider.get() + 10))
+        # A run can end by itself, when its target window closes.
+        if self.running and not self.clicker.running:
+            self.stop_clicking()
+            if self.clicker.stop_reason == "target-gone":
+                self.status_label.config(text="● JANELA ALVO FECHADA", foreground='#ff5555')
         self.root.after(30, self.poll_hotkeys)
 
 def main():

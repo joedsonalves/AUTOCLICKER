@@ -36,6 +36,8 @@ folder up.
 - [[A hotkey the game also sees does two things]]
 - [[Holding a key repeats it]]
 - [[pynput says ready before the hook exists]]
+- [[A sleeping loop wakes into the next run]]
+- [[A fallback that clicks for real defeats the background mode]]
 
 ## Measurements
 

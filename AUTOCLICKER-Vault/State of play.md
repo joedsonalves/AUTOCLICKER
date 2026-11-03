@@ -15,6 +15,8 @@ is built on top of it yet.
   keyboard hook that swallows them —
   [[ADR 002 - One keyboard hook, decided in its filter]].
 - **Turbo**: 1 to 10 clicks per cycle.
+- Since #5 the clicking runs in `app/clicker.py`, one thread and one stop
+  event per run; the window only configures it and reads its counters.
 - **Statistics**: total clicks, real clicks per second, time active.
 - **Target window**: meant to click a window in the background without moving
   my mouse — see bugs 1 to 3, it does not do that yet.
@@ -32,13 +34,11 @@ get fixed after the new features, each in its own pull request.
 2. **Starting the target mode with the button targets the autoclicker
    itself.** The target is `GetForegroundWindow()` at the moment of the start,
    which is this window when I click INICIAR instead of pressing F6. *Read.*
-3. **A target that is gone keeps counting clicks that go nowhere**, and when
-   posting fails, the fallback is a real click wherever my mouse happens to
-   be — the opposite of what the mode promises. *Read.*
-4. **Two quick F6 presses run two click loops.** A loop still asleep from the
-   last run wakes up, finds the shared `running` flag True again, and keeps
-   going. *Reproduced:* at 1000 ms, stop and start within 0.4 s → 1.97 clicks
-   per second and two click threads alive.
+3. ~~A target that is gone keeps counting; a failed post clicks for real at my
+   cursor.~~ **Fixed in #5** —
+   [[A fallback that clicks for real defeats the background mode]].
+4. ~~Two quick F6 presses run two click loops.~~ *Reproduced:* 1.97 clicks per
+   second at 1000 ms. **Fixed in #5** — [[A sleeping loop wakes into the next run]].
 5. **The rate falls short at small intervals.** It sleeps the interval after
    each click, and a sleep always overshoots. *Measured* with a click that does
    nothing: 640/s at 1 ms (64%), 407/s at 2 ms, 185/s at 5 ms, 96.7/s at 10 ms
