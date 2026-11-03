@@ -49,6 +49,8 @@ folder up.
 - [[Sleeping after each click loses the rate]]
 - [[A posted click is read in the window's own coordinates]]
 - [[A game may ignore a posted click]]
+- [[A thread that calls Tk dies with the window]]
+- [[Closing with a key held leaves it held]]
 
 ## Measurements
 

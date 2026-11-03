@@ -12,19 +12,19 @@ date: 2026-11-03
 
 | Thread | Started | What it does |
 |---|---|---|
-| Tk main loop | at launch | the window, two tabs since #13; every 30 ms it takes hotkey actions and captured keys off a queue and refreshes the live counters |
+| Tk main loop | at launch | the window, two tabs since #13; every 30 ms it takes hotkey actions and captured keys off a queue and reads every counter from the engines (#17) |
 | keyboard hook (pynput) | at launch | F6–F10 swallowed and posted to the queue (#4, #13); other keys tapped to the recorder while recording |
 | mouse hook (pynput) | each recording | every mouse event to the recorder — since #11 |
 | player run (`app/player.py`) | each playback | the capture on its own clock — since #12 |
 | clicker run (`app/clicker.py`) | every start | cycles of clicks and keys on an absolute schedule (#15), until its own stop event — since #5 |
-| CPS | every start | once a second: clicks since the last second → label |
-| timer | every start | once a second: elapsed time → label |
 
 - A click goes out through `winput.click` (SendInput, tagged). In the
   target-window mode it is a move/down/up posted to the deepest window under
   the cursor when F6 was pressed, in that window's own coordinates
   (`clicker.target_at`, #16). Since #16 the app needs nothing but pynput.
-- The CPS and timer threads still stop by reading the window's `running` flag.
+- No thread but Tk's touches the window: the CPS and timer threads of v1.5
+  are gone (#17). Closing the window stops every engine and waits for them to
+  release their keys before it destroys anything.
 - The CPS thread and the timer thread call into Tk from their own threads
   (bug 6). The hotkeys did too, until #4.
 

@@ -47,12 +47,11 @@ get fixed after the new features, each in its own pull request.
 5. ~~The rate falls short at small intervals~~ (640/s at 1 ms). **Fixed in
    #15** — 100.0% at every interval from 1 to 100 ms:
    [[Sleeping after each click loses the rate]].
-6. **Closing the window while clicking spills `RuntimeError: main thread is
-   not in main loop`** from the CPS and timer threads, which call Tk from their
-   own threads. *Reproduced* with the real main loop. (The hotkey listener
-   did the same; since #4 hotkeys reach Tk through a queue.)
-7. **"CPS Real" keeps showing the last partial second after I stop.**
-   *Reproduced:* 4 CPS on the label, clicker stopped.
+6. ~~Closing the window while clicking spills RuntimeErrors.~~ **Fixed in
+   #17** — [[A thread that calls Tk dies with the window]]; and closing now
+   releases every key first — [[Closing with a key held leaves it held]].
+7. ~~"CPS Real" keeps showing the last partial second after I stop.~~ **Fixed
+   in #17**: it is the rate over the last second, and 0 when stopped.
 8. **Turning turbo off leaves the slider at its old value.** `Scale.set(1)`
    runs after the scale is disabled, and Tk ignores `set` on a disabled scale.
    *Reproduced:* 5 and "5x" with turbo off.
