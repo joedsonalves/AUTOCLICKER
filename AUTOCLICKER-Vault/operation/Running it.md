@@ -15,11 +15,14 @@ From a terminal it is `py Autoclicker.py` — not `python`. See
 ## Libraries
 
 Since #16 only **pynput** (pyautogui and pywin32 are no longer used); it is
-installed in both interpreters on this machine:
+installed in both interpreters on this machine. `requirements.txt` lists it:
 
 ```
-py -m pip install pynput
+py -m pip install -r requirements.txt
 ```
+
+If one is missing, the app opens a dialog saying which library, which Python
+is running, and the exact pip line for that Python (#18).
 
 ## Hotkeys
 

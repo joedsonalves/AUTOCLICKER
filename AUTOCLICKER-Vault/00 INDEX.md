@@ -51,6 +51,7 @@ folder up.
 - [[A game may ignore a posted click]]
 - [[A thread that calls Tk dies with the window]]
 - [[Closing with a key held leaves it held]]
+- [[A message about a failed import must come before the import]]
 
 ## Measurements
 

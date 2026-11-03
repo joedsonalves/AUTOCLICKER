@@ -5,13 +5,21 @@ from collections import deque
 from tkinter import filedialog, ttk, messagebox
 import time
 
-from app import winput
-from app.capture import CaptureError
-from app.clicker import SEQUENCE, TOGETHER, Clicker, ClickerConfig, target_at
-from app.hooks import KeyboardHook, MouseHook, VK_F6, VK_F7, VK_F8, VK_F9, VK_F10
-from app.library import Library, default_name
-from app.player import SPEEDS, Player
-from app.recorder import Recorder
+from app.requirements import explain_and_exit
+
+# Everything that needs a library outside the standard one is imported here,
+# inside the try: v1.5 caught ImportError in main(), after the imports had
+# already failed at the top of the file, so its message never showed.
+try:
+    from app import winput
+    from app.capture import CaptureError
+    from app.clicker import SEQUENCE, TOGETHER, Clicker, ClickerConfig, target_at
+    from app.hooks import KeyboardHook, MouseHook, VK_F6, VK_F7, VK_F8, VK_F9, VK_F10
+    from app.library import Library, default_name
+    from app.player import SPEEDS, Player
+    from app.recorder import Recorder
+except ImportError as missing:
+    explain_and_exit(missing)
 
 class AutoClickerGUI:
     def __init__(self, root):
@@ -982,12 +990,7 @@ def main():
         root.geometry(f'{width}x{height}+{x}+{y}')
         
         root.mainloop()
-        
-    except ImportError as e:
-        print("\n❌ ERRO: Bibliotecas não instaladas!")
-        print("\n📦 Execute este comando:")
-        print("   pip install pyautogui pynput pywin32")
-        input("\nPressione ENTER para sair...")
+
     except Exception as e:
         messagebox.showerror("Erro", f"Erro inesperado: {e}")
 
