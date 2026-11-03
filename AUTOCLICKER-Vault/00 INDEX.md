@@ -1,0 +1,41 @@
+---
+tags: [index]
+date: 2026-11-03
+---
+
+# AUTOCLICKER — the brain
+
+My autoclicker for Roblox. I press **F6** and it clicks for me at the rate I
+set — several clicks per cycle if I want, or into a window in the background
+without taking my mouse. What I asked for next: it also presses keys (how
+many, which ones, in sequence or together with the click), and a second tab
+where **F9** records everything I do with the mouse and the keyboard, **F10**
+plays it back, and every recording I save goes to `CAPTURA/`, ready in a
+dropdown.
+
+One Python program for Windows, started with a double-click on
+`Autoclicker.py`. The versions before this history, 1.0 to 1.5, are copies one
+folder up.
+
+## Product
+
+- [[Prompt v1 - as I wrote it]] — what I asked for, word for word
+- [[Prompt v2 - the professional brief]] — the same, made precise
+- [[State of play]] — what works today, the bugs I know of, what comes next
+- [[Architecture]] — the modules, the threads and who talks to whom
+
+## Decisions
+
+Nothing decided yet beyond what v1.5 already was.
+
+## Traps — each of these puts a click in the wrong place
+
+- [[python is not py on this machine]]
+
+## Measurements
+
+- [[2026-11-03 - Waits on this machine]] — what `time.sleep` and `Event.wait` really take, and the rate v1.5 really reaches
+
+## Operation
+
+- [[Running it]] — which Python runs it, and the libraries it needs
