@@ -1,0 +1,75 @@
+---
+tags: [status]
+date: 2026-11-03
+---
+
+# State of play — 2026-11-03
+
+Version 1.5, the one that works, is the first commit of the history. Nothing
+is built on top of it yet.
+
+## What works
+
+- **F6** starts and stops clicking at the cursor; **F7** and **F8** move the
+  interval 10 ms down or up (1 to 1000 ms).
+- **Turbo**: 1 to 10 clicks per cycle.
+- **Statistics**: total clicks, real clicks per second, time active.
+- **Target window**: meant to click a window in the background without moving
+  my mouse — see bugs 1 to 3, it does not do that yet.
+
+## Known bugs
+
+Found by reading the code before touching it, and reproduced where I could
+without clicking anything for real (the click was replaced by a counter). They
+get fixed after the new features, each in its own pull request.
+
+1. **The target-window click lands in the wrong place.** It posts the cursor's
+   *screen* coordinates as if they were *client* coordinates, and posts them to
+   the top-level frame, while the control under the cursor is usually a child
+   window. *Read in the code.*
+2. **Starting the target mode with the button targets the autoclicker
+   itself.** The target is `GetForegroundWindow()` at the moment of the start,
+   which is this window when I click INICIAR instead of pressing F6. *Read.*
+3. **A target that is gone keeps counting clicks that go nowhere**, and when
+   posting fails, the fallback is a real click wherever my mouse happens to
+   be — the opposite of what the mode promises. *Read.*
+4. **Two quick F6 presses run two click loops.** A loop still asleep from the
+   last run wakes up, finds the shared `running` flag True again, and keeps
+   going. *Reproduced:* at 1000 ms, stop and start within 0.4 s → 1.97 clicks
+   per second and two click threads alive.
+5. **The rate falls short at small intervals.** It sleeps the interval after
+   each click, and a sleep always overshoots. *Measured* with a click that does
+   nothing: 640/s at 1 ms (64%), 407/s at 2 ms, 185/s at 5 ms, 96.7/s at 10 ms
+   — see [[2026-11-03 - Waits on this machine]].
+6. **Closing the window while clicking spills `RuntimeError: main thread is
+   not in main loop`** from the CPS and timer threads, which call Tk from their
+   own threads. *Reproduced* with the real main loop.
+7. **"CPS Real" keeps showing the last partial second after I stop.**
+   *Reproduced:* 4 CPS on the label, clicker stopped.
+8. **Turning turbo off leaves the slider at its old value.** `Scale.set(1)`
+   runs after the scale is disabled, and Tk ignores `set` on a disabled scale.
+   *Reproduced:* 5 and "5x" with turbo off.
+9. **The friendly "libraries not installed" message never appears.** The
+   imports are at the top of the file, outside the `try` in `main()` that is
+   meant to catch them — and [[python is not py on this machine]] shows how
+   easy that error is to hit. *Read.*
+10. **F6–F8 also reach the app in focus.** F7 in Chrome or Edge asks to turn on
+    caret browsing; F9, about to become a hotkey, opens Roblox's developer
+    console. *Read.*
+11. **The content does not follow the window's width** — the scrollable frame
+    is never stretched to the canvas. *Read.*
+
+### A hypothesis that was wrong
+
+I also expected the total-clicks label to lose the last second of clicks when
+I stop. It does not: the CPS thread updates once more after its last sleep
+before it checks the flag (24 on the label, 24 real). Only the CPS label is
+left stale, which is bug 7.
+
+## What comes next
+
+1. Keys in the autoclicker: how many, which ones, in sequence or together with
+   the click.
+2. The Captura tab: F9 records, F10 plays, Salvar writes to `CAPTURA/`, a
+   dropdown lists what is saved.
+3. Then the new face, and every bug above.
