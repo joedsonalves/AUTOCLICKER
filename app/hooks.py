@@ -16,6 +16,10 @@ What `post` receives:
 - ("captured", KeySpec) when a key slot asked for the next key;
 - ("capture-cancelled",) when that was Esc;
 - ("capture-refused", name) when it was one of the app's own hotkeys.
+
+While something records, every other key also goes to `tap(vk, scan,
+extended, down)`. The mouse has a hook of its own, `MouseHook`, which only
+runs while something needs it.
 """
 from __future__ import annotations
 
@@ -23,7 +27,7 @@ import logging
 import time
 from typing import Callable, Iterable
 
-from pynput import keyboard
+from pynput import keyboard, mouse
 from pynput._util.win32 import SystemHook
 
 from . import winput
@@ -83,6 +87,9 @@ class KeyboardHook:
         self._swallow_up: set[int] = set()
         self._capturing = False
         self._listener = None
+        #: Called with (vk, scan, extended, down) for every key that is neither
+        #: mine nor a hotkey, while something records.
+        self.tap: Callable[[int, int, bool, bool], None] | None = None
 
     def start(self) -> None:
         self._listener = keyboard.Listener(win32_event_filter=self._filter)
@@ -137,6 +144,9 @@ class KeyboardHook:
             return self._capture(vk, scan, flags)
         action = self._hotkeys.get(vk)
         if action is None:
+            tap = self.tap
+            if tap is not None:
+                tap(vk, scan, bool(flags & LLKHF_EXTENDED), down)
             return False
         if down:
             if vk not in self._held or vk in self._repeating:
@@ -164,3 +174,49 @@ class KeyboardHook:
         self._capturing = False
         self._post(("captured", KeySpec(vk, scan, extended, winput.key_name(vk, scan, extended))))
         return True
+
+
+class MouseHook:
+    """The mouse, listened to only while something needs it.
+
+    A global mouse hook runs Python on every movement of the mouse, so it is
+    started for a recording and stopped right after, never left on.
+    `sink(msg, x, y, data)` receives every event that is not mine (the raw
+    window message, the screen point and the hook's mouseData); returning
+    True swallows the event system-wide.
+    """
+
+    def __init__(self, sink: Callable[[int, int, int, int], bool]):
+        self._sink = sink
+        self._listener = None
+
+    @property
+    def alive(self) -> bool:
+        return self._listener is not None and self._listener.running
+
+    def start(self) -> None:
+        if self._listener is not None:
+            return
+        self._listener = mouse.Listener(win32_event_filter=self._filter)
+        self._listener.start()
+        self._listener.wait()
+        if not wait_until_hooked(self._listener):
+            log.warning("mouse hook not confirmed after 1 s")
+
+    def stop(self) -> None:
+        listener, self._listener = self._listener, None
+        if listener is not None:
+            listener.stop()
+
+    def _filter(self, msg, data) -> bool:
+        listener = self._listener
+        try:
+            if (data.dwExtraInfo or 0) == winput.INJECTED_TAG:
+                return False  # my own clicks and moves are never recorded
+            swallow = bool(self._sink(msg, data.pt.x, data.pt.y, data.mouseData))
+        except Exception:
+            log.exception("mouse hook")
+            swallow = False
+        if swallow and listener is not None:
+            listener.suppress_event()
+        return False
