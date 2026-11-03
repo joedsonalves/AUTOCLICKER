@@ -1,8 +1,8 @@
 import os
 import queue
 import tkinter as tk
+from collections import deque
 from tkinter import filedialog, ttk, messagebox
-import threading
 import time
 
 from app import winput
@@ -30,6 +30,7 @@ class AutoClickerGUI:
 
         # The clicking itself runs in the engine; the window only configures it.
         self.clicker = Clicker(ClickerConfig(interval=self.interval))
+        self.cps_samples = deque()  # (time, clicks) over the last second, for the real CPS
 
         # The Captura tab: F9 records what I do, F10 plays it back.
         self.recorder = Recorder()
@@ -48,7 +49,8 @@ class AutoClickerGUI:
         self.create_widgets()
         
         self.setup_hotkeys()
-        
+        self.root.protocol("WM_DELETE_WINDOW", self.on_close)
+
     def setup_styles(self):
         style = ttk.Style()
         style.theme_use('clam')
@@ -546,19 +548,12 @@ class AutoClickerGUI:
             self.clicker.config.target = None
 
         self.running = True
-        self.start_time = time.time()
+        self.cps_samples.clear()
         self.clicker.start()
 
         self.start_button.config(text="⏹ PARAR (F6)", bg='#aa0000', activebackground='#ff0000')
         self.status_label.config(text="● ATIVO", foreground='#00ff00')
 
-        # Inicia threads
-        self.cps_thread = threading.Thread(target=self.update_real_cps, daemon=True)
-        self.cps_thread.start()
-        
-        self.time_thread = threading.Thread(target=self.update_time, daemon=True)
-        self.time_thread.start()
-        
     def stop_clicking(self):
         """Para o autoclicker"""
         self.running = False
@@ -571,33 +566,42 @@ class AutoClickerGUI:
     def click_count(self):
         return self.clicker.clicks
 
-    def update_real_cps(self):
-        """Atualiza CPS real em tempo real"""
-        last_count = 0
-        while self.running:
-            time.sleep(1.0)
-            current_count = self.click_count
-            cps = current_count - last_count
-            last_count = current_count
-            
-            self.root.after(0, lambda c=cps: self.real_cps_label.config(text=f"{c} CPS"))
-            self.root.after(0, self.update_click_count)
-    
-    def update_time(self):
-        """Atualiza tempo ativo"""
-        while self.running:
-            elapsed = int(time.time() - self.start_time)
-            hours = elapsed // 3600
-            minutes = (elapsed % 3600) // 60
-            seconds = elapsed % 60
-            time_str = f"{hours:02d}:{minutes:02d}:{seconds:02d}"
-            self.root.after(0, lambda t=time_str: self.time_label.config(text=t))
-            time.sleep(1)
-            
-    def update_click_count(self):
-        """Atualiza contador de cliques na interface"""
-        self.clicks_label.config(text=str(self.click_count))
-        
+    def refresh_stats(self):
+        """Clicks, clicks per second and time, read from the engine in Tk's own thread.
+
+        v1.5 had two threads calling Tk once a second for this; they are what
+        spilled RuntimeErrors when the window closed while clicking.
+        """
+        now = time.perf_counter()
+        clicks = self.clicker.clicks
+        samples = self.cps_samples
+        samples.append((now, clicks))
+        while len(samples) > 2 and now - samples[0][0] > 1.0:
+            samples.popleft()
+        if self.running and len(samples) > 1 and now - samples[0][0] > 0.2:
+            cps = (clicks - samples[0][1]) / (now - samples[0][0])
+        else:
+            cps = 0.0  # stopped is zero, not the last second it clicked
+        self.clicks_label.config(text=str(clicks))
+        self.real_cps_label.config(text=f"{cps:.1f} CPS".replace(".", ","))
+        elapsed = int(self.clicker.elapsed) if self.running or clicks else 0
+        self.time_label.config(text=f"{elapsed // 3600:02d}:{elapsed % 3600 // 60:02d}:{elapsed % 60:02d}")
+
+    def on_close(self):
+        """Closing the window stops everything and lets go of every key first.
+
+        A key the clicker or the player is holding would otherwise stay down in
+        Windows after the process is gone, until I pressed it myself.
+        """
+        if self.recording:
+            self.mouse_hook.stop()
+            self.hotkeys.tap = None
+            self.recorder.stop()
+        self.clicker.stop(wait=0.5)
+        self.player.stop(wait=0.5)
+        self.hotkeys.stop()
+        self.root.destroy()
+
     # --- Captura -------------------------------------------------------------
 
     def create_capture_tab(self, parent):
@@ -956,6 +960,7 @@ class AutoClickerGUI:
             if self.clicker.stop_reason == "target-gone":
                 self.status_label.config(text="● JANELA ALVO FECHADA", foreground='#ff5555')
         self.refresh_capture_tab()
+        self.refresh_stats()
         self.root.after(30, self.poll_hotkeys)
 
 def main():
