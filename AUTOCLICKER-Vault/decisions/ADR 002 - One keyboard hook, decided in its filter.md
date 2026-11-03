@@ -33,6 +33,12 @@ recorder has to see every key with its scan code.
   30 ms.
 - A toggle fires once per press; only F7 and F8 repeat while held
   ([[Holding a key repeats it]]).
+- **Capturing a key for a slot** (#7): after `capture_next_key()`, the next key
+  pressed is posted as `("captured", KeySpec)` with the scan code and extended
+  bit the hook saw, and swallowed — down, repeats and release — so a Space
+  never reaches the window and presses the slot's button again. Esc cancels;
+  one of the app's own hotkeys is refused and capture keeps waiting; AltGr's
+  fake Ctrl is skipped ([[AltGr is two keys]]).
 - The filter never raises: pynput stops a listener whose callback raises.
 - `start()` returns only once Windows has the hook
   ([[pynput says ready before the hook exists]]).

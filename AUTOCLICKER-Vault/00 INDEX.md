@@ -39,6 +39,7 @@ folder up.
 - [[pynput says ready before the hook exists]]
 - [[A sleeping loop wakes into the next run]]
 - [[A fallback that clicks for real defeats the background mode]]
+- [[AltGr is two keys]]
 
 ## Measurements
 

@@ -43,7 +43,8 @@ you are about to change.
 only to capture the target window). `app/` holds what is not the window:
 `winput.py` sends input through SendInput with ctypes (keys by scan code,
 every event tagged as mine), `hooks.py` owns the one keyboard hook (hotkeys
-swallowed, posted to a queue the window reads in Tk's thread), and
+swallowed, the next key captured for a slot, everything posted to a queue
+the window reads in Tk's thread), and
 `clicker.py` is the clicker engine (one thread and one stop event per run).
 The map is `AUTOCLICKER-Vault/Architecture.md`.
 

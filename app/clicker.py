@@ -20,23 +20,15 @@ from __future__ import annotations
 
 import threading
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from . import winput
+from .winput import KeySpec
 
 SEQUENCE = "sequence"
 TOGETHER = "together"
 
 _SLICE = 0.02  # how often a wait looks at its stop event
-
-
-@dataclass(frozen=True)
-class KeySpec:
-    """A key as the hook saw it, so it goes out exactly the same way."""
-    vk: int
-    scan: int = 0
-    extended: bool = False
-    name: str = ""
 
 
 @dataclass

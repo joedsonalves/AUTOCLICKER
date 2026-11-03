@@ -11,8 +11,18 @@ from __future__ import annotations
 import ctypes
 import os
 from ctypes import wintypes
+from dataclasses import dataclass
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
+
+
+@dataclass(frozen=True)
+class KeySpec:
+    """A key as the hook saw it, so it goes out exactly the same way."""
+    vk: int
+    scan: int = 0
+    extended: bool = False
+    name: str = ""
 
 ULONG_PTR = ctypes.c_size_t
 
