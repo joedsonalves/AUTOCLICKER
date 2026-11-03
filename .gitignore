@@ -1,0 +1,21 @@
+# Python leaves these next to everything it imports or tests.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# What the app writes at runtime is mine, not the repository's: the
+# captures I record and the settings it remembers between sessions.
+CAPTURA/
+config.json
+
+# PyInstaller, when I build an .exe
+build/
+dist/
+
+# Obsidian's per-machine state; the vault's notes and its shared settings
+# are tracked.
+AUTOCLICKER-Vault/.obsidian/workspace*.json
+AUTOCLICKER-Vault/.obsidian/cache
+
+Thumbs.db
+desktop.ini
