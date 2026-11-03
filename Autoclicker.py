@@ -7,8 +7,11 @@ import time
 
 import win32gui
 
+from app import winput
 from app.clicker import SEQUENCE, TOGETHER, Clicker, ClickerConfig, Target
-from app.hooks import KeyboardHook, VK_F6, VK_F7, VK_F8
+from app.hooks import KeyboardHook, MouseHook, VK_F6, VK_F7, VK_F8, VK_F9, VK_F10
+from app.player import SPEEDS, Player
+from app.recorder import Recorder
 
 class AutoClickerGUI:
     def __init__(self, root):
@@ -29,6 +32,15 @@ class AutoClickerGUI:
 
         # The clicking itself runs in the engine; the window only configures it.
         self.clicker = Clicker(ClickerConfig(interval=self.interval))
+
+        # The Captura tab: F9 records what I do, F10 plays it back.
+        self.recorder = Recorder()
+        self.mouse_hook = MouseHook(self.recorder.on_mouse)
+        self.player = Player()
+        self.capture = None        # the capture F10 plays
+        self.capture_origin = ""   # where it came from, for the summary
+        self.recording = False
+        self.playing = False
 
         # Desabilitar failsafe do pyautogui
         pyautogui.FAILSAFE = False
@@ -56,15 +68,31 @@ class AutoClickerGUI:
                        foreground='#ffffff',
                        font=('Segoe UI', 10))
         
-        style.configure('Status.TLabel', 
-                       background='#2b2b2b', 
+        style.configure('Status.TLabel',
+                       background='#2b2b2b',
                        foreground='#ffaa00',
                        font=('Segoe UI', 11, 'bold'))
-        
+
+        style.configure('TNotebook', background='#2b2b2b', borderwidth=0)
+        style.configure('TNotebook.Tab', background='#3a3a3a', foreground='#bbbbbb',
+                        padding=(16, 6), font=('Segoe UI', 10, 'bold'))
+        style.map('TNotebook.Tab', background=[('selected', '#2b2b2b')],
+                  foreground=[('selected', '#00ff88')])
+
     def create_widgets(self):
+        # Two tabs: the autoclicker as it was, and the capture.
+        notebook = ttk.Notebook(self.root)
+        notebook.pack(fill='both', expand=True)
+        clicker_tab = tk.Frame(notebook, bg='#2b2b2b')
+        capture_tab = tk.Frame(notebook, bg='#2b2b2b')
+        notebook.add(clicker_tab, text="🖱️ Autoclicker")
+        notebook.add(capture_tab, text="⏺ Captura")
+        self.notebook = notebook
+        self.create_capture_tab(capture_tab)
+
         # Canvas e Scrollbar para permitir scroll
-        canvas = tk.Canvas(self.root, bg='#2b2b2b', highlightthickness=0)
-        scrollbar = ttk.Scrollbar(self.root, orient="vertical", command=canvas.yview)
+        canvas = tk.Canvas(clicker_tab, bg='#2b2b2b', highlightthickness=0)
+        scrollbar = ttk.Scrollbar(clicker_tab, orient="vertical", command=canvas.yview)
         
         # Frame scrollável
         scrollable_frame = tk.Frame(canvas, bg='#2b2b2b')
@@ -506,6 +534,8 @@ class AutoClickerGUI:
         """Inicia o autoclicker"""
         if self.capturing_slot is not None:
             self.end_capture()
+        self.stop_recording()  # one thing drives the input at a time
+        self.stop_playback()
         self.update_keys_config()
         if not self.clicker.config.has_work:
             self.status_label.config(text="● NADA PARA FAZER", foreground='#ff5555')
@@ -573,17 +603,188 @@ class AutoClickerGUI:
         """Atualiza contador de cliques na interface"""
         self.clicks_label.config(text=str(self.click_count))
         
+    # --- Captura -------------------------------------------------------------
+
+    def create_capture_tab(self, parent):
+        """F9 records everything I do, F10 plays it back."""
+        frame_style = dict(bg='#3a3a3a', font=('Segoe UI', 10, 'bold'), relief='groove', bd=2)
+        check = dict(bg='#3a3a3a', fg='#ffffff', activebackground='#3a3a3a',
+                     activeforeground='#00ff88', selectcolor='#2b2b2b', font=('Segoe UI', 9))
+        main = tk.Frame(parent, bg='#2b2b2b')
+        main.pack(fill='both', expand=True, padx=20, pady=20)
+        ttk.Label(main, text="⏺ CAPTURA", style='Title.TLabel').pack(pady=(0, 15))
+
+        rec = tk.LabelFrame(main, text=" ⏺ GRAVAÇÃO ", fg='#ff5555', **frame_style)
+        rec.pack(fill='x', pady=(0, 15))
+        self.record_button = tk.Button(rec, text="⏺ GRAVAR (F9)", command=self.toggle_recording,
+                                       font=('Segoe UI', 12, 'bold'), bg='#aa2222', fg='#ffffff',
+                                       activebackground='#dd3333', relief='raised', bd=3,
+                                       cursor='hand2', height=2)
+        self.record_button.pack(fill='x', padx=15, pady=(15, 8))
+        self.record_moves_var = tk.BooleanVar(value=True)
+        tk.Checkbutton(rec, text="Gravar o movimento do mouse (não só os cliques)",
+                       variable=self.record_moves_var, **check).pack(padx=15, anchor='w')
+        self.record_status = ttk.Label(rec, text="● Pronto para gravar", style='Info.TLabel',
+                                       background='#3a3a3a', foreground='#aaaaaa')
+        self.record_status.pack(padx=15, pady=(6, 12), anchor='w')
+
+        play = tk.LabelFrame(main, text=" ▶ REPRODUÇÃO ", fg='#00aaff', **frame_style)
+        play.pack(fill='x', pady=(0, 15))
+        self.play_button = tk.Button(play, text="▶ REPRODUZIR (F10)", command=self.toggle_playback,
+                                     font=('Segoe UI', 12, 'bold'), bg='#0066aa', fg='#ffffff',
+                                     activebackground='#0088dd', relief='raised', bd=3,
+                                     cursor='hand2', height=2)
+        self.play_button.pack(fill='x', padx=15, pady=(15, 8))
+        row = tk.Frame(play, bg='#3a3a3a')
+        row.pack(fill='x', padx=15, pady=4)
+        ttk.Label(row, text="Repetições:", style='Info.TLabel').pack(side='left')
+        self.repeat_var = tk.StringVar(value="1")
+        tk.Spinbox(row, from_=1, to=9999, textvariable=self.repeat_var, width=6, bg='#2b2b2b',
+                   fg='#ffffff', buttonbackground='#3a3a3a', insertbackground='#ffffff',
+                   font=('Segoe UI', 10), justify='center').pack(side='left', padx=(8, 12))
+        self.loop_var = tk.BooleanVar(value=False)
+        tk.Checkbutton(row, text="Repetir sem parar", variable=self.loop_var, **check).pack(side='left')
+        row = tk.Frame(play, bg='#3a3a3a')
+        row.pack(fill='x', padx=15, pady=4)
+        ttk.Label(row, text="Velocidade:", style='Info.TLabel').pack(side='left')
+        self.speed_var = tk.DoubleVar(value=1.0)
+        for speed in SPEEDS:
+            label = f"{speed:g}x".replace(".", ",")
+            tk.Radiobutton(row, text=label, value=speed, variable=self.speed_var,
+                           **check).pack(side='left', padx=(6, 0))
+        self.play_status = ttk.Label(play, text="", style='Info.TLabel', background='#3a3a3a',
+                                     foreground='#aaaaaa')
+        self.play_status.pack(padx=15, pady=(6, 12), anchor='w')
+
+        current = tk.LabelFrame(main, text=" 📄 CAPTURA ATUAL ", fg='#ffcc00', **frame_style)
+        current.pack(fill='x', pady=(0, 15))
+        self.capture_summary = ttk.Label(current, text="Nenhuma captura ainda — aperte F9.",
+                                         style='Info.TLabel', background='#3a3a3a',
+                                         justify='left', wraplength=400)
+        self.capture_summary.pack(padx=15, pady=12, anchor='w')
+
+        info = ("F9 começa e termina a gravação; F10 reproduz e para.\n"
+                "F10 durante a gravação termina a gravação e já reproduz.\n"
+                "Nada do que você fizer na janela do AutoClicker é gravado.")
+        ttk.Label(main, text=info, style='Info.TLabel', foreground='#aaaaaa',
+                  justify='left').pack(anchor='w')
+
+    def toggle_recording(self):
+        if self.recording:
+            self.stop_recording()
+        else:
+            self.start_recording()
+
+    def start_recording(self):
+        if self.capturing_slot is not None:
+            self.end_capture()
+        if self.running:
+            self.stop_clicking()
+        self.stop_playback()
+        self.recorder.record_moves = self.record_moves_var.get()
+        self.recorder.start()
+        self.hotkeys.tap = self.recorder.on_key
+        self.mouse_hook.start()
+        self.recording = True
+        self.record_button.config(text="⏹ PARAR GRAVAÇÃO (F9)", bg='#ff3333')
+        self.notebook.select(1)
+
+    def stop_recording(self):
+        if not self.recording:
+            return
+        self.mouse_hook.stop()
+        self.hotkeys.tap = None
+        self.recording = False
+        capture = self.recorder.stop()
+        self.record_button.config(text="⏺ GRAVAR (F9)", bg='#aa2222')
+        if capture.empty:
+            # An F9 pressed twice by accident must not throw away the last capture.
+            self.record_status.config(
+                text="● Nada foi gravado" + (" — a captura anterior continua." if self.capture else "."),
+                foreground='#ffaa00')
+            return
+        self.capture = capture
+        self.capture_origin = "gravada agora"
+        self.record_status.config(text="● Pronto para gravar", foreground='#aaaaaa')
+        self.show_capture_summary()
+
+    def toggle_playback(self):
+        if self.playing:
+            self.stop_playback()
+        else:
+            self.start_playback()
+
+    def start_playback(self):
+        self.stop_recording()  # F10 while recording: stop, then play what was just recorded
+        if self.running:
+            self.stop_clicking()
+        if self.capture is None or self.capture.empty:
+            self.play_status.config(text="Nada para reproduzir: grave com F9 primeiro.",
+                                    foreground='#ff5555')
+            return
+        try:
+            repeats = min(max(int(self.repeat_var.get()), 1), 9999)
+        except ValueError:
+            repeats = 1
+        self.player.play(self.capture, repeats=repeats, speed=self.speed_var.get(),
+                         loop=self.loop_var.get())
+        self.playing = True
+        self.play_button.config(text="⏹ PARAR (F10)", bg='#0099ff')
+
+    def stop_playback(self):
+        if not self.playing:
+            return
+        self.player.stop()
+        self.playing = False
+        self.play_button.config(text="▶ REPRODUZIR (F10)", bg='#0066aa')
+
+    def show_capture_summary(self):
+        cap = self.capture
+        if cap is None:
+            self.capture_summary.config(text="Nenhuma captura ainda — aperte F9.")
+            return
+        c = cap.counts()
+        seconds = f"{cap.duration:.1f}".replace(".", ",")
+        text = (f"{self.capture_origin.capitalize()} · {seconds} s\n"
+                f"{c['clicks']} cliques · {c['keys']} teclas · {c['moves']} movimentos"
+                f" · {c['wheels']} giros da roda")
+        screen = tuple(cap.screen)
+        now = winput.virtual_screen()
+        if screen[2:] != (0, 0) and screen != now:
+            text += (f"\n⚠ Gravada numa tela de {screen[2]}×{screen[3]}; esta tem "
+                     f"{now[2]}×{now[3]}. Os cliques podem cair em outro lugar.")
+        self.capture_summary.config(text=text)
+
+    def refresh_capture_tab(self):
+        """The live part of the Captura tab, every time the queue is polled."""
+        if self.recording:
+            c = self.recorder.counts
+            self.record_status.config(
+                text=f"● GRAVANDO {self.recorder.elapsed:5.1f} s — {c['clicks']} cliques · "
+                     f"{c['keys']} teclas · {c['moves']} movimentos".replace(".", ","),
+                foreground='#ff5555')
+        if self.playing:
+            rep, done, total = self.player.progress
+            of = "∞" if self.loop_var.get() else self.repeat_var.get()
+            self.play_status.config(text=f"▶ Repetição {rep} de {of} · evento {done} de {total}",
+                                    foreground='#00aaff')
+            if not self.player.playing:  # it reached its end by itself
+                self.stop_playback()
+                if self.player.stop_reason == "done":
+                    self.play_status.config(text="✔ Reprodução concluída.", foreground='#00ff88')
+
     def setup_hotkeys(self):
-        """F6, F7 and F8 come in through the keyboard hook and wait in a queue.
+        """F6 to F10 come in through the keyboard hook and wait in a queue.
 
         The hook runs on its own thread and must not touch Tk, so it only
         posts an action; I take it off the queue here, in Tk's thread. F7 and
-        F8 keep repeating while held, F6 toggles once per press.
+        F8 keep repeating while held; F6, F9 and F10 toggle once per press.
         """
         self.hotkey_queue = queue.SimpleQueue()
         self.hotkeys = KeyboardHook(
             self.hotkey_queue.put,
-            {VK_F6: "toggle", VK_F7: "faster", VK_F8: "slower"},
+            {VK_F6: "toggle", VK_F7: "faster", VK_F8: "slower",
+             VK_F9: "record", VK_F10: "play"},
             repeating=(VK_F7, VK_F8),
         )
         self.hotkeys.start()
@@ -606,6 +807,10 @@ class AutoClickerGUI:
                         text=f"{action[1]} é atalho do app — escolha outra tecla")
             elif action == "toggle":
                 self.toggle_clicking()
+            elif action == "record":
+                self.toggle_recording()
+            elif action == "play":
+                self.toggle_playback()
             elif action == "faster":
                 self.interval_slider.set(max(1, self.interval_slider.get() - 10))
             elif action == "slower":
@@ -618,6 +823,7 @@ class AutoClickerGUI:
             self.stop_clicking()
             if self.clicker.stop_reason == "target-gone":
                 self.status_label.config(text="● JANELA ALVO FECHADA", foreground='#ff5555')
+        self.refresh_capture_tab()
         self.root.after(30, self.poll_hotkeys)
 
 def main():

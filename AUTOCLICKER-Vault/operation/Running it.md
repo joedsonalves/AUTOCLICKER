@@ -27,8 +27,18 @@ py -m pip install pyautogui pynput pywin32
 | F6 | start / stop |
 | F7 | faster (interval −10 ms), repeats while held |
 | F8 | slower (interval +10 ms), repeats while held |
+| F9 | start / stop recording (Captura) |
+| F10 | play / stop the current capture; while recording, stop and play it |
 
-They belong to the app while it is open: no other program sees them.
+They belong to the app while it is open: no other program sees them — not
+even Roblox, where F9 would open the developer console.
+
+## Captura
+
+F9, do what I want recorded, F9. Nothing done inside the AutoClicker's own
+window is recorded. F10 plays it back: *Repetições* or *Repetir sem parar*,
+and a speed from 0,25x to 4x. Untick *Gravar o movimento do mouse* to keep
+only clicks, wheel and keys (the clicks still happen where they were).
 
 ## Keys in the clicker
 

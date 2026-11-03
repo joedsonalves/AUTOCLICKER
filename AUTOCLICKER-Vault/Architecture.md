@@ -12,8 +12,10 @@ date: 2026-11-03
 
 | Thread | Started | What it does |
 |---|---|---|
-| Tk main loop | at launch | the window; every 30 ms it takes hotkey actions and captured keys off a queue, and shows the key count |
-| keyboard hook (pynput) | at launch | F6/F7/F8 swallowed and posted to the queue — since #4 |
+| Tk main loop | at launch | the window, two tabs since #13; every 30 ms it takes hotkey actions and captured keys off a queue and refreshes the live counters |
+| keyboard hook (pynput) | at launch | F6–F10 swallowed and posted to the queue (#4, #13); other keys tapped to the recorder while recording |
+| mouse hook (pynput) | each recording | every mouse event to the recorder — since #11 |
+| player run (`app/player.py`) | each playback | the capture on its own clock — since #12 |
 | clicker run (`app/clicker.py`) | every start | one cycle of clicks and keys, then wait the interval in 20 ms slices, until its own stop event — since #5 |
 | CPS | every start | once a second: clicks since the last second → label |
 | timer | every start | once a second: elapsed time → label |
