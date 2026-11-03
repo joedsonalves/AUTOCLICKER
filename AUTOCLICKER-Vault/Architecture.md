@@ -26,3 +26,16 @@ date: 2026-11-03
   loops end up alive at once ([[State of play]], bug 4).
 - The listener, the CPS thread and the timer thread all call into Tk from their
   own threads (bug 6).
+
+## `app/` — what is not the window
+
+| Module | What it is for |
+|---|---|
+| `winput.py` | everything that leaves for the mouse and the keyboard: SendInput (keys by scan code, clicks, wheel, absolute moves), messages posted to a window, the window under a point, key names in pt-BR, DPI awareness |
+
+Every event `winput` injects carries `INJECTED_TAG` in `dwExtraInfo` —
+[[ADR 001 - Keys go out as scan codes, tagged as mine]]. Nothing in the window
+uses it yet.
+
+Tests live in `tests/` and send nothing: they check the arithmetic and the
+structures (`py -m pytest -q`).

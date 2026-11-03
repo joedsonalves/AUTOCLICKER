@@ -39,9 +39,17 @@ you are about to change.
 
 ## How it is built
 
-v1.5 for now: one file, `Autoclicker.py` — tkinter for the window, pynput for
-the hotkeys, pynput's mouse controller and pywin32 for the clicks, pyautogui
-for the cursor position. The map is `AUTOCLICKER-Vault/Architecture.md`.
+`Autoclicker.py` is still v1.5's window — tkinter, pynput for the hotkeys,
+pynput's mouse controller and pywin32 for the clicks, pyautogui for the
+cursor position. `app/` holds what is not the window; `app/winput.py` sends
+input through SendInput with ctypes (keys by scan code, every event tagged as
+mine). The map is `AUTOCLICKER-Vault/Architecture.md`.
+
+## Testing
+
+`py -m pytest -q` — offline, and nothing in it clicks, types or moves the
+cursor. Run it under both interpreters before a pull request:
+`py -m pytest -q` and `python -m pytest -q`.
 
 ## Running it
 
