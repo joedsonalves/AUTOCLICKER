@@ -47,6 +47,8 @@ folder up.
 - [[AltGr is two keys]]
 - [[A mouse move of zero pixels never happened]]
 - [[Sleeping after each click loses the rate]]
+- [[A posted click is read in the window's own coordinates]]
+- [[A game may ignore a posted click]]
 
 ## Measurements
 

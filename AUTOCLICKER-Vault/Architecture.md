@@ -21,9 +21,9 @@ date: 2026-11-03
 | timer | every start | once a second: elapsed time → label |
 
 - A click goes out through `winput.click` (SendInput, tagged). In the
-  target-window mode it is a move/down/up posted to the window captured when F6
-  was pressed — still captured the v1.5 way (pyautogui and pywin32), with the
-  wrong coordinates of bugs 1 and 2.
+  target-window mode it is a move/down/up posted to the deepest window under
+  the cursor when F6 was pressed, in that window's own coordinates
+  (`clicker.target_at`, #16). Since #16 the app needs nothing but pynput.
 - The CPS and timer threads still stop by reading the window's `running` flag.
 - The CPS thread and the timer thread call into Tk from their own threads
   (bug 6). The hotkeys did too, until #4.
