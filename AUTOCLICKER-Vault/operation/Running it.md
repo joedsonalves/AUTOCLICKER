@@ -40,6 +40,13 @@ window is recorded. F10 plays it back: *Repetições* or *Repetir sem parar*,
 and a speed from 0,25x to 4x. Untick *Gravar o movimento do mouse* to keep
 only clicks, wheel and keys (the clicks still happen where they were).
 
+A new recording is not saved until *Salvar*: it gets a name like
+`captura 2026-11-03 18-30-12`, which I can change, and goes to
+`CAPTURA\<nome>.json` next to the program. *Salvas* lists the folder (it is
+read again every time it opens) and loads what I pick, ready for F10.
+*Importar…* checks a file from anywhere and copies it in; *Excluir* asks
+first; *Abrir pasta* opens it in Explorer.
+
 ## Keys in the clicker
 
 In TECLADO: tick *Apertar teclas*, choose *Quantas teclas*, click each slot and

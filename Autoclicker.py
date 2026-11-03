@@ -1,6 +1,7 @@
+import os
 import queue
 import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import filedialog, ttk, messagebox
 import pyautogui
 import threading
 import time
@@ -8,8 +9,10 @@ import time
 import win32gui
 
 from app import winput
+from app.capture import CaptureError
 from app.clicker import SEQUENCE, TOGETHER, Clicker, ClickerConfig, Target
 from app.hooks import KeyboardHook, MouseHook, VK_F6, VK_F7, VK_F8, VK_F9, VK_F10
+from app.library import Library, default_name
 from app.player import SPEEDS, Player
 from app.recorder import Recorder
 
@@ -37,6 +40,7 @@ class AutoClickerGUI:
         self.recorder = Recorder()
         self.mouse_hook = MouseHook(self.recorder.on_mouse)
         self.player = Player()
+        self.library = Library()   # the CAPTURA folder
         self.capture = None        # the capture F10 plays
         self.capture_origin = ""   # where it came from, for the summary
         self.recording = False
@@ -78,6 +82,11 @@ class AutoClickerGUI:
                         padding=(16, 6), font=('Segoe UI', 10, 'bold'))
         style.map('TNotebook.Tab', background=[('selected', '#2b2b2b')],
                   foreground=[('selected', '#00ff88')])
+        style.map('TCombobox', fieldbackground=[('readonly', '#2b2b2b')],
+                  foreground=[('readonly', '#ffffff')], background=[('readonly', '#3a3a3a')])
+        self.root.option_add('*TCombobox*Listbox.background', '#2b2b2b')
+        self.root.option_add('*TCombobox*Listbox.foreground', '#ffffff')
+        self.root.option_add('*TCombobox*Listbox.selectBackground', '#00aa66')
 
     def create_widgets(self):
         # Two tabs: the autoclicker as it was, and the capture.
@@ -663,6 +672,42 @@ class AutoClickerGUI:
                                          justify='left', wraplength=400)
         self.capture_summary.pack(padx=15, pady=12, anchor='w')
 
+        saved = tk.LabelFrame(main, text=" 💾 CAPTURAS SALVAS (pasta CAPTURA) ", fg='#00ff88',
+                              **frame_style)
+        saved.pack(fill='x', pady=(0, 15))
+        button = dict(font=('Segoe UI', 9, 'bold'), bg='#2b2b2b', fg='#ffffff',
+                      activebackground='#555555', activeforeground='#ffffff',
+                      relief='groove', cursor='hand2')
+        row = tk.Frame(saved, bg='#3a3a3a')
+        row.pack(fill='x', padx=15, pady=(12, 6))
+        ttk.Label(row, text="Nome:", style='Info.TLabel').pack(side='left')
+        self.capture_name_var = tk.StringVar()
+        tk.Entry(row, textvariable=self.capture_name_var, bg='#2b2b2b', fg='#ffffff',
+                 insertbackground='#ffffff', font=('Segoe UI', 10)).pack(
+            side='left', fill='x', expand=True, padx=8)
+        tk.Button(row, text="💾 Salvar", command=self.save_capture, **button).pack(side='right')
+        row = tk.Frame(saved, bg='#3a3a3a')
+        row.pack(fill='x', padx=15, pady=6)
+        ttk.Label(row, text="Salvas:", style='Info.TLabel').pack(side='left')
+        self.saved_var = tk.StringVar()
+        self.saved_box = ttk.Combobox(row, textvariable=self.saved_var, state='readonly',
+                                      postcommand=self.refresh_saved_list,
+                                      font=('Segoe UI', 10))
+        self.saved_box.pack(side='left', fill='x', expand=True, padx=8)
+        self.saved_box.bind('<<ComboboxSelected>>', lambda e: self.load_saved_capture())
+        row = tk.Frame(saved, bg='#3a3a3a')
+        row.pack(fill='x', padx=15, pady=(6, 6))
+        tk.Button(row, text="📂 Importar…", command=self.import_capture, **button).pack(
+            side='left', expand=True, fill='x')
+        tk.Button(row, text="🗑 Excluir", command=self.delete_saved_capture, **button).pack(
+            side='left', expand=True, fill='x', padx=6)
+        tk.Button(row, text="📁 Abrir pasta", command=self.open_capture_folder, **button).pack(
+            side='left', expand=True, fill='x')
+        self.saved_status = ttk.Label(saved, text="", style='Info.TLabel', background='#3a3a3a',
+                                      foreground='#aaaaaa', wraplength=400, justify='left')
+        self.saved_status.pack(padx=15, pady=(0, 10), anchor='w')
+        self.refresh_saved_list()
+
         info = ("F9 começa e termina a gravação; F10 reproduz e para.\n"
                 "F10 durante a gravação termina a gravação e já reproduz.\n"
                 "Nada do que você fizer na janela do AutoClicker é gravado.")
@@ -704,9 +749,102 @@ class AutoClickerGUI:
                 foreground='#ffaa00')
             return
         self.capture = capture
-        self.capture_origin = "gravada agora"
+        self.capture_origin = "gravada agora · não salva"
+        self.capture_name_var.set(default_name())
+        self.saved_var.set("")
         self.record_status.config(text="● Pronto para gravar", foreground='#aaaaaa')
         self.show_capture_summary()
+
+    # --- the CAPTURA folder -----------------------------------------------
+
+    def refresh_saved_list(self):
+        """Read the folder again, so captures copied into it by hand show up too."""
+        self.saved_box.config(values=self.library.names())
+
+    def save_capture(self):
+        if self.capture is None or self.capture.empty:
+            self.saved_status.config(text="Nada para salvar: grave com F9 primeiro.",
+                                     foreground='#ff5555')
+            return
+        name = self.capture_name_var.get().strip() or default_name()
+        try:
+            try:
+                saved = self.library.save(self.capture, name)
+            except FileExistsError as exists:
+                if not messagebox.askyesno(
+                        "Substituir captura?",
+                        f"Já existe uma captura chamada \"{exists}\" na pasta CAPTURA.\n\n"
+                        "Substituir pela captura atual?", parent=self.root):
+                    return
+                saved = self.library.save(self.capture, name, overwrite=True)
+        except (ValueError, OSError) as problem:
+            self.saved_status.config(text=f"Não deu para salvar: {problem}", foreground='#ff5555')
+            return
+        self.capture_name_var.set(saved)
+        self.refresh_saved_list()
+        self.saved_var.set(saved)
+        self.capture_origin = f"salva como \"{saved}\""
+        self.saved_status.config(text=f"✔ Salva em CAPTURA\\{saved}.json", foreground='#00ff88')
+        self.show_capture_summary()
+
+    def load_saved_capture(self):
+        name = self.saved_var.get()
+        if not name:
+            return
+        try:
+            capture = self.library.load(name)
+        except (CaptureError, OSError) as problem:
+            self.saved_status.config(text=f"Não deu para abrir \"{name}\": {problem}",
+                                     foreground='#ff5555')
+            return
+        self.stop_playback()
+        self.capture = capture
+        self.capture_origin = f"salva como \"{name}\""
+        self.capture_name_var.set(name)
+        self.saved_status.config(text=f"Carregada: {name}. F10 reproduz.", foreground='#aaaaaa')
+        self.show_capture_summary()
+
+    def import_capture(self):
+        """Bring a capture file in from anywhere: it is checked, then copied into CAPTURA."""
+        path = filedialog.askopenfilename(
+            parent=self.root, title="Importar captura",
+            filetypes=[("Captura do AutoClicker", "*.json"), ("Todos os arquivos", "*.*")])
+        if not path:
+            return
+        try:
+            name = self.library.import_file(path)
+        except (CaptureError, OSError, UnicodeDecodeError) as problem:
+            self.saved_status.config(text=f"Não é uma captura válida: {problem}",
+                                     foreground='#ff5555')
+            return
+        self.refresh_saved_list()
+        self.saved_var.set(name)
+        self.load_saved_capture()
+        self.capture_origin = f"importada como \"{name}\""
+        self.saved_status.config(text=f"✔ Importada para CAPTURA\\{name}.json", foreground='#00ff88')
+        self.show_capture_summary()
+
+    def delete_saved_capture(self):
+        name = self.saved_var.get()
+        if not name:
+            self.saved_status.config(text="Escolha na lista a captura que quer excluir.",
+                                     foreground='#ffaa00')
+            return
+        if not messagebox.askyesno("Excluir captura?",
+                                   f"Excluir \"{name}\" da pasta CAPTURA?", parent=self.root):
+            return
+        self.library.delete(name)
+        self.saved_var.set("")
+        self.refresh_saved_list()
+        if self.capture_origin.endswith(f"\"{name}\""):
+            # It stays loaded, so F10 still plays it; it just is not on disk any more.
+            self.capture_origin = "carregada · não salva"
+            self.show_capture_summary()
+        self.saved_status.config(text=f"Excluída: {name}.", foreground='#aaaaaa')
+
+    def open_capture_folder(self):
+        self.library.folder.mkdir(parents=True, exist_ok=True)
+        os.startfile(self.library.folder)
 
     def toggle_playback(self):
         if self.playing:
@@ -743,11 +881,9 @@ class AutoClickerGUI:
         if cap is None:
             self.capture_summary.config(text="Nenhuma captura ainda — aperte F9.")
             return
-        c = cap.counts()
         seconds = f"{cap.duration:.1f}".replace(".", ",")
-        text = (f"{self.capture_origin.capitalize()} · {seconds} s\n"
-                f"{c['clicks']} cliques · {c['keys']} teclas · {c['moves']} movimentos"
-                f" · {c['wheels']} giros da roda")
+        origin = self.capture_origin[:1].upper() + self.capture_origin[1:]  # not capitalize(): it lowercases the name
+        text = f"{origin} · {seconds} s\n{self.count_text(cap.counts(), wheels=True)}"
         screen = tuple(cap.screen)
         now = winput.virtual_screen()
         if screen[2:] != (0, 0) and screen != now:
@@ -755,13 +891,23 @@ class AutoClickerGUI:
                      f"{now[2]}×{now[3]}. Os cliques podem cair em outro lugar.")
         self.capture_summary.config(text=text)
 
+    @staticmethod
+    def count_text(c, wheels=False):
+        """'1 clique · 3 teclas · 0 movimentos', with the plural where it belongs."""
+        def n(count, one, many):
+            return f"{count} {one if count == 1 else many}"
+        parts = [n(c['clicks'], "clique", "cliques"), n(c['keys'], "tecla", "teclas"),
+                 n(c['moves'], "movimento", "movimentos")]
+        if wheels:
+            parts.append(n(c['wheels'], "giro da roda", "giros da roda"))
+        return " · ".join(parts)
+
     def refresh_capture_tab(self):
         """The live part of the Captura tab, every time the queue is polled."""
         if self.recording:
-            c = self.recorder.counts
+            seconds = f"{self.recorder.elapsed:.1f}".replace(".", ",")
             self.record_status.config(
-                text=f"● GRAVANDO {self.recorder.elapsed:5.1f} s — {c['clicks']} cliques · "
-                     f"{c['keys']} teclas · {c['moves']} movimentos".replace(".", ","),
+                text=f"● GRAVANDO {seconds} s — {self.count_text(self.recorder.counts)}",
                 foreground='#ff5555')
         if self.playing:
             rep, done, total = self.player.progress
