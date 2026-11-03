@@ -31,11 +31,13 @@ date: 2026-11-03
 | Module | What it is for |
 |---|---|
 | `winput.py` | everything that leaves for the mouse and the keyboard: SendInput (keys by scan code, clicks, wheel, absolute moves), messages posted to a window, the window under a point, key names in pt-BR, DPI awareness |
-| `hooks.py` | the one keyboard hook: hotkeys swallowed and posted to a queue, my own tagged keys ignored |
+| `hooks.py` | the one keyboard hook: hotkeys swallowed and posted to a queue, the next key captured for a slot, my own tagged keys ignored |
 | `clicker.py` | the clicker engine: `ClickerConfig` (interval, mouse on/off, clicks per cycle, button, target, keys and how they go), one thread and one stop event per run, counters, why a run ended by itself, and every key it pressed released when it ends — [[ADR 003 - Keys go in sequence or together with the click]] |
 
 The engines take the object that sends input as a parameter — `winput` in the
-app, a fake that records calls in the tests.
+app, a fake that records calls in the tests. `KeySpec` (virtual key, scan code,
+extended bit, pt-BR name) lives in `winput` and is the one way a key travels
+from the hook to the clicker.
 
 Every event `winput` injects carries `INJECTED_TAG` in `dwExtraInfo` —
 [[ADR 001 - Keys go out as scan codes, tagged as mine]] — and the hook lets it
