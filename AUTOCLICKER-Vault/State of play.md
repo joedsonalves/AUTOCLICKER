@@ -79,12 +79,13 @@ left stale, which is bug 7.
 ## What comes next
 
 1. ~~Keys in the autoclicker.~~ Done in #6–#8.
-2. The Captura tab: F9 records, F10 plays, Salvar writes to `CAPTURA/`, a
-   dropdown lists what is saved. **Since #13 the tab exists**: F9 records,
-   F10 plays (repetitions, loop, 0.25×–4×), with live counters, a summary of
-   the current capture and a warning when the screen changed size; one engine
-   at a time — [[ADR 008 - One thing drives the input at a time]]. Saving and
-   the dropdown are next. The file format is done (#9 —
+2. ~~The Captura tab.~~ Done in #9–#14: F9 records, F10 plays (repetitions,
+   loop, 0.25×–4×), with live counters, a summary of the current capture and a
+   warning when the screen changed size; one engine at a time —
+   [[ADR 008 - One thing drives the input at a time]]. Salvar writes to
+   `CAPTURA/` (asking before replacing), the dropdown lists the folder and
+   loads what I pick, *Importar…* brings a file in after checking it,
+   *Excluir* and *Abrir pasta*. The file format (#9 —
    [[ADR 004 - A capture is JSON, one event per line]]), the folder (#10 —
    [[ADR 005 - CAPTURA lives next to the program]]), the recorder (#11 —
    [[ADR 006 - The recorder leaves my window out, and never a release]]) and
