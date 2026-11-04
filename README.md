@@ -6,8 +6,12 @@ rate I set; **F9** records what I do with the mouse and the keyboard and
 away.
 
 <p align="center">
-  <img src="docs/autoclicker.png" width="380" alt="The Autoclicker tab">
-  <img src="docs/captura.png" width="380" alt="The Captura tab">
+  <img src="docs/autoclicker.png" width="380" alt="The Autoclicker tab, dark face">
+  <img src="docs/captura.png" width="380" alt="The Captura tab, dark face">
+</p>
+<p align="center">
+  <img src="docs/autoclicker-light.png" width="380" alt="The keys and Limpar configuração, light face">
+  <img src="docs/captura-light.png" width="380" alt="The saved captures, light face">
 </p>
 
 ## What it does
@@ -24,6 +28,8 @@ away.
   one by one after the click; *Junto com o clique* holds them while it clicks
   (Shift + click, or a chord with the mouse off). Hold and gap in milliseconds.
   Keys go out as hardware scan codes, the way games read them.
+- *Limpar configuração*, at the bottom of the tab, asks and then puts the whole
+  tab back to its defaults; the captures are not touched.
 
 **Captura**
 
@@ -41,8 +47,11 @@ away.
   even when the window is closed in the middle of a held key.
 - A badge at the top of the screen says GRAVANDO, REPRODUZINDO or CLICANDO over
   the game, without taking the focus or a click. It can be switched off.
-- Every setting and the capture loaded last come back at the next launch
-  (`config.json`).
+- Light or dark: the sun and the moon at the top right switch the whole window.
+- Every setting, the face and the capture loaded last come back at the next
+  launch (`config.json`, written within half a second of a change); a line
+  under the Autoclicker tab's cards says so — or says why it could not be
+  written.
 
 ## Hotkeys
 
