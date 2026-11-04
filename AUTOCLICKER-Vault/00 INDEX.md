@@ -36,6 +36,7 @@ folder up.
 - [[ADR 008 - One thing drives the input at a time]]
 - [[ADR 009 - The new face is customtkinter, one palette]]
 - [[ADR 010 - The badge never takes the focus nor a click]]
+- [[ADR 011 - The window remembers, in config.json]]
 
 ## Traps — each of these puts a click in the wrong place
 

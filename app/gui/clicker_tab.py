@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import customtkinter as ctk
 
+from .. import settings as store
+from .. import winput
 from ..clicker import SEQUENCE, TOGETHER
 from ..winput import KeySpec
 from . import text as x
@@ -316,3 +318,60 @@ class ClickerTab(ctk.CTkFrame):
         self.stat_keys.set(x.thousands(keys))
         self.stat_cps.set(x.decimal(cps))
         self.stat_time.set(x.clock(elapsed))
+
+    # --- remembered between sessions -----------------------------------------
+
+    def settings(self) -> dict:
+        return {
+            "interval_ms": self.interval_ms,
+            "mouse": bool(self.mouse_switch.get()),
+            "button": self.button_choice.get(),
+            "per_cycle": self.per_cycle.get(),
+            "where": self.where.get(),
+            "keys": bool(self.keys_switch.get()),
+            "key_count": self.key_count.get(),
+            "slots": [[k.vk, k.scan, k.extended, k.name] if k else None for k in self.slot_keys],
+            "key_mode": self.key_mode.get(),
+            "hold_ms": self._ms(self.hold_box, 50),
+            "gap_ms": self._ms(self.gap_box, 50),
+        }
+
+    def restore(self, saved: dict) -> None:
+        """Put back what `settings()` returned; anything odd falls back to its default.
+
+        The background target is not remembered: a window handle means nothing
+        in the next session.
+        """
+        self.set_interval(store.pick_int(saved, "interval_ms", x.MIN_MS, x.MAX_MS, 100))
+        for widget, key, default in ((self.mouse_switch, "mouse", True),
+                                     (self.keys_switch, "keys", False)):
+            widget.select() if store.pick_bool(saved, key, default) else widget.deselect()
+        self.button_choice.set(store.pick_choice(saved, "button", BUTTONS, "Esquerdo"))
+        self.per_cycle.set(store.pick_int(saved, "per_cycle", 1, 20, 1))
+        self.where.set(store.pick_choice(saved, "where", WHERE, WHERE[0]))
+        self.key_count.set(store.pick_int(saved, "key_count", 1, KEY_SLOTS, 1))
+        slots = saved.get("slots")
+        if isinstance(slots, list):
+            for i, item in enumerate(slots[:KEY_SLOTS]):
+                self.slot_keys[i] = _key_from(item)
+        self.key_mode.set(store.pick_choice(saved, "key_mode", MODES, "Em sequência"))
+        for box, key in ((self.hold_box, "hold_ms"), (self.gap_box, "gap_ms")):
+            box.configure(state="normal")
+            box.delete(0, "end")
+            box.insert(0, str(store.pick_int(saved, key, 0, 5000, 50)))
+        self._where_changed()
+        self._show_slots()  # repaints the slots and writes everything into the engine
+
+
+def _key_from(item) -> KeySpec | None:
+    """A saved slot back into a key, or None if it is not one."""
+    if not (isinstance(item, list) and len(item) == 4):
+        return None
+    vk, scan, extended, name = item
+    if (isinstance(vk, bool) or not isinstance(vk, int) or not 1 <= vk <= 254
+            or isinstance(scan, bool) or not isinstance(scan, int) or not 0 <= scan <= 0x1FF
+            or not isinstance(extended, bool)):
+        return None
+    if not isinstance(name, str) or not name:
+        name = winput.key_name(vk, scan, extended)
+    return KeySpec(vk, scan, extended, name)

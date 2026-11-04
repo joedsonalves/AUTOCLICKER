@@ -112,6 +112,35 @@ def test_nonsense_in_a_millisecond_box_falls_back_to_the_default(tab):
     assert tab.host.clicker.config.key_hold == 0.05
 
 
+def test_the_settings_go_round_trip(tab, root):
+    tab.set_interval(37)
+    tab.mouse_switch.deselect()
+    tab.button_choice.set("Meio")
+    tab.per_cycle.set(4)
+    tab.keys_switch.select()
+    tab.key_count.set(2, notify=True)
+    tab.slot_set(1, SPACE)
+    tab.key_mode.set("Junto com o clique")
+    saved = tab.settings()
+    other = ClickerTab(root, Host())
+    other.restore(saved)
+    assert other.settings() == saved
+    cfg = other.host.clicker.config
+    assert (cfg.interval, cfg.mouse_enabled, cfg.button, cfg.keys) == (0.037, False, "middle", (SPACE,))
+    other.destroy()
+
+
+def test_nonsense_in_saved_settings_falls_back_to_the_defaults(tab):
+    tab.restore({"interval_ms": "fast", "button": "Polegar", "per_cycle": 999, "key_count": -1,
+                 "slots": [[0x45, 0x12], "E", [300, 0, False, "x"], [0x45, 0x12, False, ""]],
+                 "key_mode": 3, "hold_ms": True})
+    s = tab.settings()
+    assert (s["interval_ms"], s["button"], s["per_cycle"], s["key_count"]) == (100, "Esquerdo", 1, 1)
+    assert s["slots"][:3] == [None, None, None]
+    assert s["slots"][3] == [0x45, 0x12, False, "E"]  # a missing name is looked up again
+    assert (s["key_mode"], s["hold_ms"]) == ("Em sequência", 50)
+
+
 def test_the_start_button_says_what_it_will_do(tab):
     tab.set_running(True)
     assert "PARAR" in tab.start_button.cget("text")

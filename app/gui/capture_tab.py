@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import customtkinter as ctk
 
+from .. import settings as store
 from . import theme as t
 from .widgets import Card, Stepper, big_button, entry, hint, label, quiet_button, segmented, switch
 
@@ -199,3 +200,16 @@ class CaptureTab(ctk.CTkScrollableFrame):
 
     def saved_status(self, text: str, color: str = t.MUTED) -> None:
         self._say(self.saved_line, text, color)
+
+    # --- remembered between sessions -----------------------------------------
+
+    def settings(self) -> dict:
+        return {"moves": self.record_moves, "repeats": self.repeats.get(), "loop": self.loop,
+                "speed": self.speed.get()}
+
+    def restore(self, saved: dict) -> None:
+        for widget, key, default in ((self.moves_switch, "moves", True), (self.loop_switch, "loop", False)):
+            widget.select() if store.pick_bool(saved, key, default) else widget.deselect()
+        self.repeats.set(store.pick_int(saved, "repeats", 1, 9999, 1))
+        self.speed.set(store.pick_choice(saved, "speed", SPEEDS, "1x"))
+        self._loop_changed()
