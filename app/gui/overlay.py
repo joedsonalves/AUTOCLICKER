@@ -60,7 +60,7 @@ class Overlay:
         top.attributes("-transparentcolor", KEY)
         top.geometry("+-4000+-4000")  # mapped once, far away, while the app itself is in front
         self.badge = ctk.CTkLabel(top, text="", height=34, corner_radius=17, bg_color=KEY,
-                                  fg_color=t.GO, text_color="#FFFFFF", font=t.font(14, "bold"))
+                                  fg_color=t.GO, text_color=t.ON_COLOUR, font=t.font(14, "bold"))
         self.badge.pack()
         top.update_idletasks()
         top.update()

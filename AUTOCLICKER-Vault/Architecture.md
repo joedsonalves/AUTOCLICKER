@@ -19,7 +19,7 @@ process DPI aware, and opens the window. Everything else is in `app/`.
 | `clicker_tab.py` | the Autoclicker tab: speed, mouse, keys in a scroll; the start button and four stat tiles pinned under it |
 | `capture_tab.py` | the Captura tab: recording, playback, the current capture, the CAPTURA folder |
 | `overlay.py` | the badge at the top of the screen, over the game: never the focus, never a click — [[ADR 010 - The badge never takes the focus nor a click]] |
-| `widgets.py`, `theme.py` | the shared pieces and the palette — [[ADR 009 - The new face is customtkinter, one palette]] |
+| `widgets.py`, `theme.py` | the shared pieces and the palette, every colour that changes with the face a (light, dark) pair — [[ADR 009 - The new face is customtkinter, one palette]], [[ADR 012 - Two faces, one palette in pairs]] |
 | `text.py` | pt-BR numbers, plurals, the log scale of the interval, the F7/F8 steps (no Tk) |
 
 The tabs are views: they write settings into the engines' configs and call

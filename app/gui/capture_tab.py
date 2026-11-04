@@ -26,8 +26,8 @@ EMPTY_SUMMARY = ("Nenhuma captura ainda. Aperte F9, faça o que quer repetir —
 class CaptureTab(ctk.CTkScrollableFrame):
     def __init__(self, master, host):
         super().__init__(master, fg_color="transparent", corner_radius=0,
-                         scrollbar_button_color=t.SURFACE_3,
-                         scrollbar_button_hover_color=t.BORDER)
+                         scrollbar_button_color=t.TRACK,
+                         scrollbar_button_hover_color=t.TRACK_HOVER)
         self.host = host
         self.columnconfigure(0, weight=1)
         self._record_card().grid(row=0, column=0, sticky="ew", pady=(0, t.GAP))
@@ -68,7 +68,7 @@ class CaptureTab(ctk.CTkScrollableFrame):
         label(b, "Velocidade").grid(row=2, column=0, sticky="w", pady=(12, 0))
         self.speed = segmented(b, list(SPEEDS), value="1x")
         self.speed.grid(row=2, column=1, sticky="e", pady=(12, 0))
-        self.progress = ctk.CTkProgressBar(b, height=8, corner_radius=4, fg_color=t.SURFACE_3,
+        self.progress = ctk.CTkProgressBar(b, height=8, corner_radius=4, fg_color=t.TRACK,
                                            progress_color=t.PLAY)
         self.progress.set(0)
         self.progress.grid(row=3, column=0, columnspan=2, sticky="ew", pady=(14, 0))
@@ -95,7 +95,7 @@ class CaptureTab(ctk.CTkScrollableFrame):
         self.name_box = entry(b, width=200, justify="left", placeholder_text="nome da captura")
         self.name_box.grid(row=0, column=0, sticky="ew")
         ctk.CTkButton(b, text="Salvar", width=96, height=34, corner_radius=t.RADIUS_SMALL,
-                      fg_color=t.GO, hover_color=t.GO_HOVER, text_color="#FFFFFF",
+                      fg_color=t.GO, hover_color=t.GO_HOVER, text_color=t.ON_COLOUR,
                       font=t.font(13, "bold"),
                       command=lambda: self.host.save_capture(self.name_box.get())).grid(
             row=0, column=1, sticky="e", padx=(8, 0))
