@@ -5,9 +5,10 @@ date: 2026-11-03
 
 # State of play — 2026-11-03
 
-**v3.0**, built in one long day from v1.5, one pull request per change (#1–#23
-so far). Both things I asked for are in, the new face is the window, and every
-bug I found in v1.5 is fixed.
+**v3.0**, built in one long day from v1.5, one pull request per change (#1–#27):
+[[2026-11-03 — From v1.5 to v3.0]]. Both things I asked for are in, the new
+face is the window, every bug I found in v1.5 is fixed, and the README shows
+both tabs.
 
 ## What works
 
@@ -93,4 +94,8 @@ And one mistake was mine: #20 was merged with a red test hidden by a pipe —
 
 - ~~An on-screen indicator.~~ Done in #24.
 - ~~The settings remembered between sessions.~~ Done in #25.
-- A README.
+- ~~A README.~~ Done in #27.
+
+Nothing I asked for is left. Ideas, none of them asked for yet: hotkeys I can
+choose; replaying a capture scaled to a screen of another size; a portable
+`.exe` built with PyInstaller.
