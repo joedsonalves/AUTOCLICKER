@@ -5,15 +5,14 @@ date: 2026-11-03
 
 # AUTOCLICKER — the brain
 
-My autoclicker for Roblox. I press **F6** and it clicks for me at the rate I
-set — several clicks per cycle if I want, or into a window in the background
-without taking my mouse. What I asked for next: it also presses keys (how
-many, which ones, in sequence or together with the click), and a second tab
-where **F9** records everything I do with the mouse and the keyboard, **F10**
-plays it back, and every recording I save goes to `CAPTURA/`, ready in a
-dropdown.
+My autoclicker for Roblox. I press **F6** and it clicks and presses keys for
+me at the rate I set — at the cursor or into a window in the background, keys
+in sequence or together with the click. **F9** records everything I do with
+the mouse and the keyboard, **F10** plays it back, and every recording I save
+goes to `CAPTURA/`, ready in a dropdown. A badge over the game says what is
+running.
 
-One Python program for Windows, started with a double-click on
+One Python program for Windows (v3.0), started with a double-click on
 `Autoclicker.py`. The versions before this history, 1.0 to 1.5, are copies one
 folder up.
 
@@ -68,4 +67,9 @@ folder up.
 
 ## Operation
 
-- [[Running it]] — which Python runs it, and the libraries it needs
+- [[Running it]] — which Python runs it, the libraries, the hotkeys, what it remembers
+- `README.md` at the repository root — what it does, with both tabs pictured
+
+## Sessions
+
+- [[2026-11-03 — From v1.5 to v3.0]] — the whole build, in order, and what went wrong
