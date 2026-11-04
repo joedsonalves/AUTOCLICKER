@@ -50,8 +50,8 @@ class ClickerTab(ctk.CTkFrame):
         bar.pack(side="bottom", fill="x", padx=(0, 12), pady=(10, 8))
         bar.columnconfigure(0, weight=1)
         self.scroll = ctk.CTkScrollableFrame(self, fg_color="transparent", corner_radius=0,
-                                             scrollbar_button_color=t.SURFACE_3,
-                                             scrollbar_button_hover_color=t.BORDER)
+                                             scrollbar_button_color=t.TRACK,
+                                             scrollbar_button_hover_color=t.TRACK_HOVER)
         self.scroll.pack(side="top", fill="both", expand=True)
         self.scroll.columnconfigure(0, weight=1)
 
@@ -80,8 +80,9 @@ class ClickerTab(ctk.CTkFrame):
         self.rate_label = ctk.CTkLabel(b, text="", font=t.font(14), text_color=t.MUTED, anchor="e")
         self.rate_label.grid(row=0, column=1, sticky="e")
         self.slider = ctk.CTkSlider(b, from_=0, to=1, number_of_steps=1000, command=self._slid,
-                                    height=18, progress_color=t.ACCENT, fg_color=t.SURFACE_3,
-                                    button_color="#FFFFFF", button_hover_color="#E5E7EB")
+                                    height=18, progress_color=t.ACCENT, fg_color=t.TRACK,
+                                    button_color=t.SLIDER_HANDLE,
+                                    button_hover_color=t.SLIDER_HANDLE_HOVER)
         self.slider.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(10, 2))
         ticks = ctk.CTkFrame(b, fg_color="transparent", height=18)
         ticks.grid(row=2, column=0, columnspan=2, sticky="ew")
@@ -258,7 +259,7 @@ class ClickerTab(ctk.CTkFrame):
     def _paint_slot(self, i: int) -> None:
         key = self.slot_keys[i]
         if i == self._waiting_slot:
-            self.slot_buttons[i].configure(text=f"{i + 1}   ·   aperte a tecla…", fg_color="#3A2A0A",
+            self.slot_buttons[i].configure(text=f"{i + 1}   ·   aperte a tecla…", fg_color=t.WAITING,
                                            border_color=t.WARN, text_color=t.WARN)
         else:
             self.slot_buttons[i].configure(

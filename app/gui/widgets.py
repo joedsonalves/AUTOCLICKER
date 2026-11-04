@@ -47,7 +47,7 @@ def label(master, text: str, color: str = t.TEXT, size: int = 13, weight: str = 
 def big_button(master, text: str, command: Callable, color: str, hover: str,
                height: int = 52) -> ctk.CTkButton:
     return ctk.CTkButton(master, text=text, command=command, height=height, corner_radius=12,
-                         fg_color=color, hover_color=hover, text_color="#FFFFFF",
+                         fg_color=color, hover_color=hover, text_color=t.ON_COLOUR,
                          font=t.font(16, "bold"))
 
 
@@ -63,8 +63,8 @@ def quiet_button(master, text: str, command: Callable, width: int = 0) -> ctk.CT
 
 def switch(master, text: str, command: Callable | None = None, on: bool = False) -> ctk.CTkSwitch:
     widget = ctk.CTkSwitch(master, text=text, command=command, font=t.font(13),
-                           text_color=t.TEXT, progress_color=t.ACCENT, button_color="#FFFFFF",
-                           button_hover_color="#E5E7EB", fg_color=t.SURFACE_3)
+                           text_color=t.TEXT, progress_color=t.ACCENT, button_color=t.HANDLE,
+                           button_hover_color=t.HANDLE_HOVER, fg_color=t.TRACK)
     if on:
         widget.select()
     return widget
@@ -74,7 +74,7 @@ def segmented(master, values: list[str], command: Callable | None = None,
               value: str | None = None) -> ctk.CTkSegmentedButton:
     widget = ctk.CTkSegmentedButton(master, values=values, command=command, height=34,
                                     font=t.font(13), fg_color=t.SURFACE_2,
-                                    selected_color=t.ACCENT, selected_hover_color=t.ACCENT_HOVER,
+                                    selected_color=t.SELECTED, selected_hover_color=t.SELECTED_HOVER,
                                     unselected_color=t.SURFACE_2,
                                     unselected_hover_color=t.SURFACE_3, text_color=t.TEXT,
                                     corner_radius=t.RADIUS_SMALL)
@@ -157,7 +157,7 @@ class Pill(ctk.CTkLabel):
 
     def __init__(self, master):
         super().__init__(master, text="", corner_radius=999, height=28, font=t.font(12, "bold"),
-                         text_color="#FFFFFF", fg_color=t.SURFACE_3)
+                         text_color=t.ON_COLOUR, fg_color=t.IDLE)
         self._shown = None
 
     def set(self, text: str, color: str) -> None:

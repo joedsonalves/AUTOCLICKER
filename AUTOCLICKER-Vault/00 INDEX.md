@@ -36,6 +36,7 @@ folder up.
 - [[ADR 009 - The new face is customtkinter, one palette]]
 - [[ADR 010 - The badge never takes the focus nor a click]]
 - [[ADR 011 - The window remembers, in config.json]]
+- [[ADR 012 - Two faces, one palette in pairs]]
 
 ## Traps — each of these puts a click in the wrong place
 
@@ -59,6 +60,7 @@ folder up.
 - [[A frame in a canvas does not follow its width]]
 - [[One Tk per process, even in the tests]]
 - [[A Toplevel inherits the main window's title]]
+- [[A window off the screen is never painted]]
 
 ## Measurements
 

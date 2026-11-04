@@ -302,7 +302,7 @@ class App:
         elif self.capturing_slot is not None:
             self.pill.set("ESPERANDO TECLA", t.WARN)
         else:
-            self.pill.set("PARADO", t.SURFACE_3)
+            self.pill.set("PARADO", t.IDLE)
 
     # --- the clicker -------------------------------------------------------
 

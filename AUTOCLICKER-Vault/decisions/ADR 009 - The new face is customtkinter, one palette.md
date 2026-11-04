@@ -34,6 +34,8 @@ same style on purpose — the new face comes at the end, as I asked.
 - **My own tab switcher** (a segmented button over plain frames) instead of
   `CTkTabview`, whose tab font cannot be set in 5.2.2.
 - No emoji in the interface; ▶ ■ ● are in Segoe UI and render as text.
+- Since 2026-11-04 the palette has a light face too, every colour that changes
+  a (light, dark) pair — [[ADR 012 - Two faces, one palette in pairs]].
 
 ## Consequences
 
