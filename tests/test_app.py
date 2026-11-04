@@ -50,18 +50,32 @@ class FakeOverlay:
 
 
 @pytest.fixture
-def app(monkeypatch, tmp_path, tk_root):
+def make_app(monkeypatch, tmp_path, tk_root):
+    """A window with fake hooks, a fake badge, and its folder and config in tmp_path."""
     monkeypatch.setattr(appmod, "KeyboardHook", FakeHook)
     monkeypatch.setattr(appmod, "MouseHook", FakeHook)
     monkeypatch.setattr(appmod, "Overlay", FakeOverlay)
     monkeypatch.setattr(appmod.messagebox, "askyesno", lambda *a, **k: True)
-    window = appmod.App(master=tk_root)
-    window.root.withdraw()
-    window.library = Library(tmp_path / "CAPTURA")
-    window.clicker._out = ClickOut()
-    window.player._out = PlayOut()
-    yield window
-    window.on_close()  # does nothing if the test already closed it
+    monkeypatch.setattr(appmod.store, "path", lambda: tmp_path / "config.json")
+    monkeypatch.setattr(appmod, "Library", lambda: Library(tmp_path / "CAPTURA"))
+    made = []
+
+    def make():
+        window = appmod.App(master=tk_root)
+        window.root.withdraw()
+        window.clicker._out = ClickOut()
+        window.player._out = PlayOut()
+        made.append(window)
+        return window
+
+    yield make
+    for window in made:
+        window.on_close()  # does nothing if the test already closed it
+
+
+@pytest.fixture
+def app(make_app):
+    return make_app()
 
 
 SAMPLE = Capture(events=[Move(0, 5, 5)], duration=0.05, screen=(0, 0, 0, 0))
@@ -164,6 +178,40 @@ def test_a_turn_that_raises_does_not_stop_the_next_one(app, monkeypatch, capsys)
     app._poll()
     assert booked == [app._poll]  # the next turn is booked all the same
     assert "badge gone" in capsys.readouterr().err
+
+
+def test_the_next_session_starts_where_this_one_ended(make_app):
+    first = make_app()
+    first.clicker_tab.set_interval(37)
+    first.clicker_tab.slot_set(0, KeySpec(0x45, 0x12, False, "E"))
+    first.capture_tab.speed.set("2x")
+    first.badge_switch.deselect()
+    first.capture, first.capture_origin = SAMPLE, "gravada agora · não salva"
+    first.save_capture("fazenda")
+    first._show_tab("Captura")
+    first.on_close()
+
+    second = make_app()
+    assert second.clicker_tab.interval_ms == 37
+    assert second.clicker_tab.slot_keys[0].name == "E"
+    assert second.capture_tab.speed_factor == 2.0
+    assert not second.badge_switch.get()
+    assert second.tab_choice.get() == "Captura"
+    assert second.capture is not None and second.capture.events == SAMPLE.events  # ready for F10
+    assert second.capture_tab.selected_name() == "fazenda"
+
+
+def test_settings_are_saved_while_running_not_only_on_close(app):
+    app.clicker_tab.set_interval(250)
+    app._save_settings()
+    saved = appmod.store.load(appmod.store.path())
+    assert saved["clicker"]["interval_ms"] == 250
+
+
+def test_a_broken_config_does_not_stop_the_window(make_app):
+    appmod.store.path().write_text("{broken")
+    window = make_app()
+    assert window.clicker_tab.interval_ms == 100
 
 
 def test_saving_nothing_says_so(app):

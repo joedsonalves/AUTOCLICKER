@@ -80,6 +80,19 @@ def test_looping_greys_out_the_repetitions(tab):
     assert tab.repeats.plus.cget("state") == "normal"
 
 
+def test_the_options_go_round_trip_and_nonsense_is_ignored(tab):
+    tab.moves_switch.deselect()
+    tab.repeats.set(7)
+    tab.speed.set("2x")
+    saved = tab.settings()
+    tab.restore({})
+    assert tab.settings() == {"moves": True, "repeats": 1, "loop": False, "speed": "1x"}
+    tab.restore(saved)
+    assert tab.settings() == saved
+    tab.restore({"repeats": "lots", "speed": "9x", "loop": 1})
+    assert tab.settings() == {"moves": True, "repeats": 1, "loop": False, "speed": "1x"}
+
+
 def test_the_buttons_say_what_they_will_do(tab):
     tab.set_recording(True)
     tab.set_playing(True)

@@ -20,6 +20,7 @@ from tkinter import filedialog, messagebox
 
 import customtkinter as ctk
 
+from .. import settings as store
 from .. import winput
 from ..capture import CaptureError
 from ..clicker import Clicker, ClickerConfig, target_at
@@ -39,6 +40,7 @@ TITLE = f"AutoClicker TURBO {VERSION}"
 TABS = ("Autoclicker", "Captura")
 POLL_MS = 30
 TARGET_COUNTDOWN = 3
+SAVE_EVERY = 2.0  # seconds between looks at whether the settings changed
 
 
 class App:
@@ -61,6 +63,7 @@ class App:
         self.library = Library()
         self.capture = None            # what F10 plays
         self.capture_origin = ""       # where it came from, for the summary
+        self.last_capture = ""         # its name in CAPTURA, if it is saved there
         self.target = None             # the background window, once defined
         self.clicking = self.recording = self.playing = False
         self.closed = False
@@ -71,6 +74,9 @@ class App:
 
         self._build()
         self.overlay = Overlay(self.root)
+        self._restore(store.load(store.path()))
+        self._saved_settings = self._snapshot()
+        self._last_save_look = time.perf_counter()
         self.events: queue.SimpleQueue = queue.SimpleQueue()
         self.hotkeys = KeyboardHook(
             self.events.put,
@@ -131,6 +137,44 @@ class App:
     def _badge_changed(self) -> None:
         if not self.badge_switch.get():
             self.overlay.hide()
+
+    # --- remembered between sessions -----------------------------------------
+
+    def _snapshot(self) -> dict:
+        return {
+            "clicker": self.clicker_tab.settings(),
+            "capture": self.capture_tab.settings(),
+            "window": {"tab": self.tab_choice.get(), "badge": bool(self.badge_switch.get()),
+                       "pin": bool(self.pin.get())},
+            "last_capture": self.last_capture,
+        }
+
+    def _restore(self, saved: dict) -> None:
+        self.clicker_tab.restore(store.section(saved, "clicker"))
+        self.capture_tab.restore(store.section(saved, "capture"))
+        window = store.section(saved, "window")
+        if not store.pick_bool(window, "badge", True):
+            self.badge_switch.deselect()
+        if store.pick_bool(window, "pin", False):
+            self.pin.select()
+            self._pin_changed()
+        self._show_tab(store.pick_choice(window, "tab", TABS, TABS[0]))
+        last = store.pick_str(saved, "last_capture")
+        if last and last in self.library.names():
+            self.load_capture(last)  # the capture I used last time, ready for F10
+
+    def _save_settings(self) -> None:
+        """Write config.json when something changed: closing the console instead of the
+        window ends the process without on_close, and nothing should be lost then."""
+        self._last_save_look = time.perf_counter()
+        snapshot = self._snapshot()
+        if snapshot == self._saved_settings:
+            return
+        try:
+            store.save(snapshot, store.path())
+            self._saved_settings = snapshot
+        except OSError:
+            pass  # a read-only folder costs the memory, not the session
 
     def _badge_state(self) -> tuple[str, str] | None:
         """What the badge says right now, or None when there is nothing to say."""
@@ -194,6 +238,8 @@ class App:
             self._refresh_badge()
             if self.tab_choice.get() == TABS[1] and time.perf_counter() - self._last_list_refresh > 3:
                 self._refresh_saved_list()  # a capture copied into the folder by hand shows up too
+            if time.perf_counter() - self._last_save_look > SAVE_EVERY:
+                self._save_settings()
         except Exception:
             traceback.print_exc()
         finally:
@@ -392,6 +438,7 @@ class App:
             return
         self.capture = capture
         self.capture_origin = "gravada agora · não salva"
+        self.last_capture = ""
         self.capture_tab.set_name(default_name())
         self.capture_tab.set_saved_names(self.library.names(), selected="")
         self._show_summary()
@@ -473,6 +520,7 @@ class App:
         tab.set_name(saved)
         tab.set_saved_names(self.library.names(), selected=saved)
         self.capture_origin = f"salva como “{saved}”"
+        self.last_capture = saved
         tab.saved_status(f"✔ Salva em CAPTURA\\{saved}.json", t.OK)
         self._show_summary()
 
@@ -487,6 +535,8 @@ class App:
         self.stop_playback()
         self.capture = capture
         self.capture_origin = f"salva como “{name}”"
+        self.last_capture = name
+        tab.set_saved_names(self.library.names(), selected=name)
         tab.set_name(name)
         tab.saved_status(f"Carregada: {name}. F10 reproduz.", t.MUTED)
         self._show_summary()
@@ -519,6 +569,8 @@ class App:
             return
         self.library.delete(name)
         tab.set_saved_names(self.library.names())
+        if self.last_capture == name:
+            self.last_capture = ""
         if self.capture_origin.endswith(f"“{name}”"):
             # Still loaded, so F10 still plays it; it just is not on disk any more.
             self.capture_origin = "carregada · não salva"
@@ -539,6 +591,7 @@ class App:
         """
         if self.closed:
             return
+        self._save_settings()
         self.closed = True
         if self.recording:
             self.mouse_hook.stop()

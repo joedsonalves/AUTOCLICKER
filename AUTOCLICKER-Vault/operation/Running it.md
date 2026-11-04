@@ -24,6 +24,12 @@ py -m pip install -r requirements.txt
 If one is missing, the app opens a dialog saying which library, which Python
 is running, and the exact pip line for that Python (#18).
 
+## What it remembers
+
+Every setting, the switches in the header and the capture loaded last are kept
+in `config.json` next to the program and come back at the next launch. Delete
+the file to start from the defaults.
+
 ## Hotkeys
 
 | Key | What it does |

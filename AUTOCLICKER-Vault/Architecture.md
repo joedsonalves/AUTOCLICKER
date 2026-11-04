@@ -49,6 +49,7 @@ No thread but Tk's touches the window ([[A thread that calls Tk dies with the wi
 | `recorder.py` | hook events → a capture, leaving my windows out and never a release — [[ADR 006 - The recorder leaves my window out, and never a release]] |
 | `player.py` | plays a capture on an absolute schedule — [[ADR 007 - Playback keeps the recording's clock]] |
 | `timing.py` | `wait_until`: how every engine waits |
+| `settings.py` | `config.json`: saved when something changed and on close, read defensively — [[ADR 011 - The window remembers, in config.json]] |
 | `requirements.py` | the missing-library dialog (standard library only) |
 
 Every event `winput` injects carries `INJECTED_TAG` in `dwExtraInfo` —
