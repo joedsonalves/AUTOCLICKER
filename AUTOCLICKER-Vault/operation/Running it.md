@@ -26,9 +26,14 @@ is running, and the exact pip line for that Python (#18).
 
 ## What it remembers
 
-Every setting, the switches in the header and the capture loaded last are kept
-in `config.json` next to the program and come back at the next launch. Delete
-the file to start from the defaults.
+Every setting, the switches in the header, the face (the sun or the moon) and
+the capture loaded last are kept in `config.json` next to the program and come
+back at the next launch. Delete the file to start from the defaults.
+
+## Light or dark
+
+The sun and the moon at the top right of the window: the one lit is the face
+in use; a click on the other switches the whole window at once.
 
 ## Hotkeys
 

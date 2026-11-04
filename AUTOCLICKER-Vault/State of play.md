@@ -12,12 +12,17 @@ both tabs.
 
 ## What works
 
-**The window** (#23): a dark customtkinter face
+**The window** (#23): a customtkinter face
 ([[ADR 009 - The new face is customtkinter, one palette]]) with a header
 (status pill: PARADO / CLICANDO / GRAVANDO / REPRODUZINDO / ESPERANDO TECLA,
-and *Fixar no topo*), two tabs and a footer with the hotkeys. The hotkeys
-belong to the app while it is open; no other program sees them
-([[ADR 002 - One keyboard hook, decided in its filter]]).
+*Indicador na tela* and *Fixar no topo*), two tabs and a footer with the
+hotkeys. The hotkeys belong to the app while it is open; no other program sees
+them ([[ADR 002 - One keyboard hook, decided in its filter]]).
+
+**Light or dark** (#28–#29): the sun and the moon in the header switch the whole
+window between a light and a dark face, and the choice is remembered — every
+colour is a (light, dark) pair ([[ADR 012 - Two faces, one palette in pairs]]).
+Dark is the default, and the dark face is exactly the one it had.
 
 **Autoclicker tab**
 - **Velocidade**: interval from 1 ms to 10 min, on a logarithmic slider (1 ms

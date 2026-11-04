@@ -33,7 +33,7 @@ from . import theme as t
 from .capture_tab import CaptureTab
 from .clicker_tab import ClickerTab
 from .overlay import Overlay
-from .widgets import Pill, segmented, switch
+from .widgets import FaceToggle, Pill, segmented, switch
 
 VERSION = "3.0"
 TITLE = f"AutoClicker TURBO {VERSION}"
@@ -51,7 +51,11 @@ class App:
         per test fails to read Tcl's init.tcl every few runs, so they all share
         one. The program itself only ever creates one.
         """
-        t.apply()
+        saved = store.load(store.path())
+        # The face is set before the window exists: switching it later withdraws
+        # the window and shows it again (customtkinter repaints the title bar so).
+        self.face = store.pick_choice(store.section(saved, "window"), "face", t.FACES, t.DARK)
+        t.apply(self.face)
         self.root = ctk.CTk(fg_color=t.BG) if master is None else ctk.CTkToplevel(master, fg_color=t.BG)
         self.root.title(TITLE)
         self.root.minsize(520, 600)
@@ -74,7 +78,7 @@ class App:
 
         self._build()
         self.overlay = Overlay(self.root)
-        self._restore(store.load(store.path()))
+        self._restore(saved)
         self._saved_settings = self._snapshot()
         self._last_save_look = time.perf_counter()
         self.events: queue.SimpleQueue = queue.SimpleQueue()
@@ -97,10 +101,12 @@ class App:
                      text_color=t.TEXT).grid(row=0, column=0, sticky="w")
         self.pill = Pill(head)
         self.pill.grid(row=0, column=1, sticky="e")
+        self.face_toggle = FaceToggle(head, self.set_face, self.face)
+        self.face_toggle.grid(row=0, column=2, sticky="e", padx=(10, 0))
         ctk.CTkLabel(head, text=f"v{VERSION} · cliques, teclas e capturas", font=t.font(12),
                      text_color=t.MUTED).grid(row=1, column=0, sticky="w")
         toggles = ctk.CTkFrame(head, fg_color="transparent")
-        toggles.grid(row=1, column=1, sticky="e", pady=(6, 0))
+        toggles.grid(row=1, column=1, columnspan=2, sticky="e", pady=(6, 0))
         # The badge shows over the game what F6, F9 and F10 just did; it can be
         # switched off, since it would also show up in a screen recording.
         self.badge_switch = switch(toggles, "Indicador na tela", self._badge_changed, on=True)
@@ -138,6 +144,15 @@ class App:
         if not self.badge_switch.get():
             self.overlay.hide()
 
+    def set_face(self, face: str) -> None:
+        """The sun or the moon. Every widget was given its colours as (light, dark)
+        pairs, so each one follows by itself (vault: ADR 012)."""
+        if face not in t.FACES or face == self.face:
+            return
+        self.face = face
+        self.face_toggle.show(face)
+        ctk.set_appearance_mode(face)
+
     # --- remembered between sessions -----------------------------------------
 
     def _snapshot(self) -> dict:
@@ -145,7 +160,7 @@ class App:
             "clicker": self.clicker_tab.settings(),
             "capture": self.capture_tab.settings(),
             "window": {"tab": self.tab_choice.get(), "badge": bool(self.badge_switch.get()),
-                       "pin": bool(self.pin.get())},
+                       "pin": bool(self.pin.get()), "face": self.face},
             "last_capture": self.last_capture,
         }
 

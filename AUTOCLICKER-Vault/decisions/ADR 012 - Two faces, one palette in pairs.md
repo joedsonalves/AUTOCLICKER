@@ -39,6 +39,21 @@ of a slot waiting for its key, the white handles of switches and the slider.
 - `tests/test_theme.py` holds the rules: what sits on a card or carries text is
   a pair, and every contrast stays above its floor on both faces.
 
+### The sun and the moon (#29)
+
+- **Both symbols, always**, at the top right of the header, the face in use lit
+  — a segmented ☀ | ☾. A lone sun would leave me guessing whether it means "it
+  is light" or "make it light". The symbols are text from Segoe UI Symbol, like
+  ▶ ■ ●.
+- **Remembered** in `config.json` (`window.face`) and **set before the window
+  exists**: switching a face withdraws the window and shows it again, because
+  that is how customtkinter repaints the title bar on Windows (5.2.2 and 6.0.0
+  alike). Doing it at launch would flash the window once in the wrong face.
+- A click switches the whole window at once. Checked by photograph: a window
+  born dark and switched to light is identical, pixel for pixel, to one born
+  light. Dark stays the default; anything but `"light"` or `"dark"` in the file
+  opens dark.
+
 ## Consequences
 
 - A new colour is given as a pair, or it is the same on both faces.
