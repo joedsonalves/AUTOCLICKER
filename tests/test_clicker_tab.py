@@ -141,6 +141,14 @@ def test_nonsense_in_saved_settings_falls_back_to_the_defaults(tab):
     assert (s["key_mode"], s["hold_ms"]) == ("Em sequência", 50)
 
 
+def test_the_tab_says_its_configuration_is_kept_or_why_not(tab):
+    assert "fica salva" in tab.kept_line.cget("text")
+    tab.show_kept("Não deu para salvar a configuração: disco cheio.", t.ERROR)
+    assert "disco cheio" in tab.kept_line.cget("text")
+    tab.show_kept()
+    assert "fica salva" in tab.kept_line.cget("text")
+
+
 def test_the_start_button_says_what_it_will_do(tab):
     tab.set_running(True)
     assert "PARAR" in tab.start_button.cget("text")

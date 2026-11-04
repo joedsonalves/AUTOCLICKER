@@ -8,6 +8,7 @@ ctk = pytest.importorskip("customtkinter")
 from app.capture import Capture, Move  # noqa: E402
 from app.clicker import TOGETHER  # noqa: E402
 from app.gui import app as appmod  # noqa: E402
+from app.gui.clicker_tab import KEPT  # noqa: E402
 from app.library import Library  # noqa: E402
 from app.winput import KeySpec  # noqa: E402
 from tests.test_clicker import FakeOut as ClickOut  # noqa: E402
@@ -229,6 +230,32 @@ def test_settings_are_saved_while_running_not_only_on_close(app):
     app._save_settings()
     saved = appmod.store.load(appmod.store.path())
     assert saved["clicker"]["interval_ms"] == 250
+
+
+def test_a_change_reaches_the_disk_within_half_a_second(app, monkeypatch):
+    monkeypatch.setattr(app.root, "after", lambda ms, fn: None)  # this turn only
+    app.clicker_tab.set_interval(250)
+    app._last_save_look = time.perf_counter() - appmod.SAVE_EVERY - 0.01
+    app._poll()
+    assert appmod.store.load(appmod.store.path())["clicker"]["interval_ms"] == 250
+    assert appmod.SAVE_EVERY <= 0.5
+
+
+def test_a_config_that_cannot_be_written_says_why_and_recovers(app, monkeypatch):
+    real_save = appmod.store.save
+
+    def refuse(data, file=None):
+        raise PermissionError(13, "Permission denied")
+
+    monkeypatch.setattr(appmod.store, "save", refuse)
+    app.clicker_tab.set_interval(250)
+    assert app._save_settings() is False
+    line = app.clicker_tab.kept_line.cget("text")
+    assert "Não deu para salvar" in line and "não deixou escrever" in line
+    monkeypatch.setattr(appmod.store, "save", real_save)
+    assert app._save_settings() is True  # the same change, tried again
+    assert app.clicker_tab.kept_line.cget("text") == KEPT
+    assert appmod.store.load(appmod.store.path())["clicker"]["interval_ms"] == 250
 
 
 def test_a_broken_config_does_not_stop_the_window(make_app):
