@@ -71,6 +71,7 @@ def make_app(monkeypatch, tmp_path, tk_root):
     yield make
     for window in made:
         window.on_close()  # does nothing if the test already closed it
+    ctk.set_appearance_mode("dark")  # the face is the whole process's; the next test starts dark
 
 
 @pytest.fixture
@@ -199,6 +200,28 @@ def test_the_next_session_starts_where_this_one_ended(make_app):
     assert second.tab_choice.get() == "Captura"
     assert second.capture is not None and second.capture.events == SAMPLE.events  # ready for F10
     assert second.capture_tab.selected_name() == "fazenda"
+
+
+def test_the_sun_switches_the_face_and_the_next_session_opens_with_it(make_app):
+    first = make_app()
+    assert (first.face, first.face_toggle.face) == ("dark", "dark")
+    first.face_toggle._buttons_dict["☀"].invoke()  # a click on the sun
+    assert first.face == "light"
+    assert ctk.get_appearance_mode() == "Light"
+    first.on_close()
+
+    second = make_app()
+    assert (second.face, second.face_toggle.face) == ("light", "light")
+    assert ctk.get_appearance_mode() == "Light"
+    second.face_toggle._buttons_dict["☾"].invoke()
+    assert ctk.get_appearance_mode() == "Dark"
+
+
+def test_a_saved_face_that_is_not_one_opens_dark(make_app):
+    appmod.store.save({"window": {"face": "sepia"}}, appmod.store.path())
+    window = make_app()
+    assert window.face == "dark"
+    assert ctk.get_appearance_mode() == "Dark"
 
 
 def test_settings_are_saved_while_running_not_only_on_close(app):

@@ -15,7 +15,7 @@ process DPI aware, and opens the window. Everything else is in `app/`.
 
 | Module | What it is for |
 |---|---|
-| `app.py` | the window and everything behind it: header (title, *Fixar no topo*, status pill), the tab switcher, the footer; owns the engines, the hooks, the current capture, the background target and the CAPTURA folder; decides what each hotkey does; one thing drives the input at a time ([[ADR 008 - One thing drives the input at a time]]); closes by letting go of every key first |
+| `app.py` | the window and everything behind it: header (title, status pill, the sun and the moon, *Indicador na tela*, *Fixar no topo*), the tab switcher, the footer; the face in use; owns the engines, the hooks, the current capture, the background target and the CAPTURA folder; decides what each hotkey does; one thing drives the input at a time ([[ADR 008 - One thing drives the input at a time]]); closes by letting go of every key first |
 | `clicker_tab.py` | the Autoclicker tab: speed, mouse, keys in a scroll; the start button and four stat tiles pinned under it |
 | `capture_tab.py` | the Captura tab: recording, playback, the current capture, the CAPTURA folder |
 | `overlay.py` | the badge at the top of the screen, over the game: never the focus, never a click — [[ADR 010 - The badge never takes the focus nor a click]] |

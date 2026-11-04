@@ -82,6 +82,33 @@ def segmented(master, values: list[str], command: Callable | None = None,
     return widget
 
 
+class FaceToggle(ctk.CTkSegmentedButton):
+    """The sun and the moon: the window's light and dark faces, the one in use lit.
+
+    Both are always there, so the toggle says which face is on rather than
+    leaving me to guess whether a lone sun means "it is light" or "make it
+    light". The symbols are text (Segoe UI Symbol), like ▶ ■ ●.
+    """
+
+    SYMBOLS = {t.LIGHT: "☀", t.DARK: "☾"}
+
+    def __init__(self, master, command: Callable[[str], None], face: str = t.DARK):
+        self._face_of = {symbol: name for name, symbol in self.SYMBOLS.items()}
+        super().__init__(master, values=list(self.SYMBOLS.values()), height=28, width=76,
+                         corner_radius=14, font=t.font(15), fg_color=t.SURFACE_2,
+                         selected_color=t.SELECTED, selected_hover_color=t.SELECTED_HOVER,
+                         unselected_color=t.SURFACE_2, unselected_hover_color=t.SURFACE_3,
+                         text_color=t.TEXT, command=lambda symbol: command(self._face_of[symbol]))
+        self.show(face)
+
+    @property
+    def face(self) -> str:
+        return self._face_of[self.get()]
+
+    def show(self, face: str) -> None:
+        self.set(self.SYMBOLS[face])
+
+
 def entry(master, width: int = 70, justify: str = "center", **options) -> ctk.CTkEntry:
     return ctk.CTkEntry(master, width=width, height=34, corner_radius=t.RADIUS_SMALL,
                         fg_color=t.SURFACE_2, border_color=t.BORDER, text_color=t.TEXT,

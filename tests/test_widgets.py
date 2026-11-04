@@ -4,7 +4,7 @@ import pytest
 ctk = pytest.importorskip("customtkinter")
 
 from app.gui import theme as t  # noqa: E402
-from app.gui.widgets import Pill, StatTile, Stepper  # noqa: E402
+from app.gui.widgets import FaceToggle, Pill, StatTile, Stepper  # noqa: E402
 
 
 @pytest.fixture
@@ -42,6 +42,16 @@ def test_the_buttons_of_a_stepper_move_it_by_one(root):
     s.plus.invoke()
     s.minus.invoke()
     assert s.get() == 6
+
+
+def test_the_face_toggle_lights_the_face_in_use_and_reports_only_a_click(root):
+    seen = []
+    toggle = FaceToggle(root, seen.append, t.DARK)
+    assert toggle.face == t.DARK
+    toggle._buttons_dict["☀"].invoke()  # a click on the sun
+    assert seen == [t.LIGHT] and toggle.face == t.LIGHT
+    toggle.show(t.DARK)  # the window putting it right is not a click
+    assert toggle.face == t.DARK and seen == [t.LIGHT]
 
 
 def test_a_stat_tile_and_a_pill_show_what_they_are_given(root):

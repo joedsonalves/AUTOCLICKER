@@ -23,7 +23,8 @@ handler running.
 - **What:** the Autoclicker tab (interval, mouse, button, clicks per cycle,
   where, keys on/off, how many, every slot with its scan code and extended bit,
   mode, hold, gap); the Captura tab's options (moves, repetitions, loop,
-  speed); the window (tab, badge, *Fixar no topo*); and the capture loaded last,
+  speed); the window (tab, badge, *Fixar no topo*, and since #29 the face —
+  [[ADR 012 - Two faces, one palette in pairs]]); and the capture loaded last,
   if it is in CAPTURA — loaded again, ready for F10.
 - **Not** the background target: a window handle means nothing in the next
   session.
