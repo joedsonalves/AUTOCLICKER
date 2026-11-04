@@ -14,6 +14,7 @@ from __future__ import annotations
 import os
 import queue
 import time
+import traceback
 from collections import deque
 from tkinter import filedialog, messagebox
 
@@ -30,6 +31,7 @@ from . import text as x
 from . import theme as t
 from .capture_tab import CaptureTab
 from .clicker_tab import ClickerTab
+from .overlay import Overlay
 from .widgets import Pill, segmented, switch
 
 VERSION = "3.0"
@@ -68,6 +70,7 @@ class App:
         self._last_list_refresh = 0.0
 
         self._build()
+        self.overlay = Overlay(self.root)
         self.events: queue.SimpleQueue = queue.SimpleQueue()
         self.hotkeys = KeyboardHook(
             self.events.put,
@@ -83,16 +86,21 @@ class App:
         root = self.root
         head = ctk.CTkFrame(root, fg_color="transparent")
         head.pack(fill="x", padx=20, pady=(16, 10))
-        titles = ctk.CTkFrame(head, fg_color="transparent")
-        titles.pack(side="left")
-        ctk.CTkLabel(titles, text="AutoClicker TURBO", font=t.font(22, "bold"),
-                     text_color=t.TEXT).pack(anchor="w")
-        ctk.CTkLabel(titles, text=f"v{VERSION} · cliques, teclas e capturas", font=t.font(12),
-                     text_color=t.MUTED).pack(anchor="w")
+        head.columnconfigure(0, weight=1)
+        ctk.CTkLabel(head, text="AutoClicker TURBO", font=t.font(22, "bold"),
+                     text_color=t.TEXT).grid(row=0, column=0, sticky="w")
         self.pill = Pill(head)
-        self.pill.pack(side="right")
-        self.pin = switch(head, "Fixar no topo", self._pin_changed)
-        self.pin.pack(side="right", padx=(0, 14))
+        self.pill.grid(row=0, column=1, sticky="e")
+        ctk.CTkLabel(head, text=f"v{VERSION} · cliques, teclas e capturas", font=t.font(12),
+                     text_color=t.MUTED).grid(row=1, column=0, sticky="w")
+        toggles = ctk.CTkFrame(head, fg_color="transparent")
+        toggles.grid(row=1, column=1, sticky="e", pady=(6, 0))
+        # The badge shows over the game what F6, F9 and F10 just did; it can be
+        # switched off, since it would also show up in a screen recording.
+        self.badge_switch = switch(toggles, "Indicador na tela", self._badge_changed, on=True)
+        self.badge_switch.pack(side="left")
+        self.pin = switch(toggles, "Fixar no topo", self._pin_changed)
+        self.pin.pack(side="left", padx=(12, 0))
 
         self.tab_choice = segmented(root, list(TABS), self._show_tab)
         self.tab_choice.pack(fill="x", padx=20, pady=(0, 12))
@@ -120,6 +128,31 @@ class App:
     def _pin_changed(self) -> None:
         self.root.attributes("-topmost", bool(self.pin.get()))
 
+    def _badge_changed(self) -> None:
+        if not self.badge_switch.get():
+            self.overlay.hide()
+
+    def _badge_state(self) -> tuple[str, str] | None:
+        """What the badge says right now, or None when there is nothing to say."""
+        if self.recording:
+            return f"● GRAVANDO · {x.short_clock(self.recorder.elapsed)}", t.RECORD
+        if self.playing:
+            rep, _, _ = self.player.progress
+            of = "∞" if self.capture_tab.loop else str(self.capture_tab.repeats.get())
+            return f"▶ REPRODUZINDO · {rep} de {of}", t.PLAY
+        if self.clicking:
+            cfg = self.clicker.config
+            rate = x.rate_text(self.clicker_tab.interval_ms, cfg.clicks_per_cycle, cfg.mouse_enabled)
+            return f"● CLICANDO · {rate}", t.GO
+        return None
+
+    def _refresh_badge(self) -> None:
+        state = self._badge_state() if self.badge_switch.get() else None
+        if state is None:
+            self.overlay.hide()
+        else:
+            self.overlay.show(*state)
+
     def run(self) -> None:
         self._center()
         self.root.mainloop()
@@ -136,24 +169,36 @@ class App:
     # --- the queue, the counters, the badge ------------------------------------
 
     def _poll(self) -> None:
+        """One turn of everything the window does on its own, every 30 ms.
+
+        The next turn is booked in `finally`: an exception in one turn used to
+        mean no next turn, and with it no hotkeys and no counters for the rest
+        of the session. Now it is printed and the window carries on.
+        """
         if self.closed:
             return
-        while True:
-            try:
-                event = self.events.get_nowait()
-            except queue.Empty:
-                break
-            self._handle(event)
-        if self.clicking and not self.clicker.running:
-            self._clicker_ended_by_itself()
-        if self.playing and not self.player.playing:
-            self._playback_ended_by_itself()
-        self._refresh_clicker_stats()
-        self._refresh_capture_live()
-        self._refresh_pill()
-        if self.tab_choice.get() == TABS[1] and time.perf_counter() - self._last_list_refresh > 3:
-            self._refresh_saved_list()  # a capture copied into the folder by hand shows up too
-        self.root.after(POLL_MS, self._poll)
+        try:
+            while True:
+                try:
+                    event = self.events.get_nowait()
+                except queue.Empty:
+                    break
+                self._handle(event)
+            if self.clicking and not self.clicker.running:
+                self._clicker_ended_by_itself()
+            if self.playing and not self.player.playing:
+                self._playback_ended_by_itself()
+            self._refresh_clicker_stats()
+            self._refresh_capture_live()
+            self._refresh_pill()
+            self._refresh_badge()
+            if self.tab_choice.get() == TABS[1] and time.perf_counter() - self._last_list_refresh > 3:
+                self._refresh_saved_list()  # a capture copied into the folder by hand shows up too
+        except Exception:
+            traceback.print_exc()
+        finally:
+            if not self.closed:
+                self.root.after(POLL_MS, self._poll)
 
     def _handle(self, event) -> None:
         if isinstance(event, tuple):  # a key slot waiting for its key
@@ -502,4 +547,5 @@ class App:
         self.clicker.stop(wait=0.5)
         self.player.stop(wait=0.5)
         self.hotkeys.stop()
+        self.overlay.destroy()
         self.root.destroy()

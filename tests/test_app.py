@@ -33,10 +33,27 @@ class FakeHook:
         self.capturing = False
 
 
+class FakeOverlay:
+    """Records what the badge would say; the real one would draw on my screen."""
+
+    def __init__(self, master):
+        self.shown = None
+
+    def show(self, text, color):
+        self.shown = text
+
+    def hide(self):
+        self.shown = None
+
+    def destroy(self):
+        self.shown = None
+
+
 @pytest.fixture
 def app(monkeypatch, tmp_path, tk_root):
     monkeypatch.setattr(appmod, "KeyboardHook", FakeHook)
     monkeypatch.setattr(appmod, "MouseHook", FakeHook)
+    monkeypatch.setattr(appmod, "Overlay", FakeOverlay)
     monkeypatch.setattr(appmod.messagebox, "askyesno", lambda *a, **k: True)
     window = appmod.App(master=tk_root)
     window.root.withdraw()
@@ -112,6 +129,41 @@ def test_save_load_and_delete_go_through_the_folder(app):
     assert app.library.names() == []
     assert app.capture is loaded  # still loaded, just not on disk
     assert "não salva" in app.capture_tab.summary.cget("text")
+
+
+def test_the_badge_says_what_runs_and_disappears_when_nothing_does(app):
+    app._refresh_badge()
+    assert app.overlay.shown is None
+    app.start_clicker()
+    app._refresh_badge()
+    assert app.overlay.shown == "● CLICANDO · 10,0 cliques/s"
+    app.start_recording()
+    app._refresh_badge()
+    assert app.overlay.shown.startswith("● GRAVANDO · 0:0")
+    app.stop_recording()
+    app._refresh_badge()
+    assert app.overlay.shown is None
+
+
+def test_the_badge_can_be_switched_off(app):
+    app.start_clicker()
+    app.badge_switch.deselect()
+    app._badge_changed()
+    app._refresh_badge()
+    assert app.overlay.shown is None
+
+
+def test_a_turn_that_raises_does_not_stop_the_next_one(app, monkeypatch, capsys):
+    booked = []
+    monkeypatch.setattr(app.root, "after", lambda ms, fn: booked.append(fn))
+
+    def boom():
+        raise RuntimeError("badge gone")
+
+    monkeypatch.setattr(app, "_refresh_badge", boom)
+    app._poll()
+    assert booked == [app._poll]  # the next turn is booked all the same
+    assert "badge gone" in capsys.readouterr().err
 
 
 def test_saving_nothing_says_so(app):

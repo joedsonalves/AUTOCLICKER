@@ -60,6 +60,10 @@ def test_the_rate_says_clicks_or_cycles_and_how_often(ms, per_cycle, mouse, text
     assert x.rate_text(ms, per_cycle, mouse) == text
 
 
+def test_the_badge_clock_is_short():
+    assert (x.short_clock(12.9), x.short_clock(725), x.short_clock(3725)) == ("0:12", "12:05", "1:02:05")
+
+
 def test_the_clock_and_the_counts():
     assert x.clock(3725) == "01:02:05"
     counts = {"clicks": 1, "keys": 3, "moves": 1200, "wheels": 1}
