@@ -10,7 +10,8 @@ me at the rate I set — at the cursor or into a window in the background, keys
 in sequence or together with the click. **F9** records everything I do with
 the mouse and the keyboard, **F10** plays it back, and every recording I save
 goes to `CAPTURA/`, ready in a dropdown. A badge over the game says what is
-running.
+running. The window is dark or light — the sun and the moon — and remembers
+how I left it.
 
 One Python program for Windows (v3.0), started with a double-click on
 `Autoclicker.py`. The versions before this history, 1.0 to 1.5, are copies one
@@ -20,6 +21,7 @@ folder up.
 
 - [[Prompt v1 - as I wrote it]] — what I asked for, word for word
 - [[Prompt v2 - the professional brief]] — the same, made precise
+- [[Prompt v3 - as I wrote it]] — the morning after: a light face, the configuration kept and cleared, the night
 - [[State of play]] — what works today, the bugs I know of, what comes next
 - [[Architecture]] — the modules, the threads and who talks to whom
 
@@ -75,3 +77,4 @@ folder up.
 ## Sessions
 
 - [[2026-11-03 — From v1.5 to v3.0]] — the whole build, in order, and what went wrong
+- [[2026-11-04 — A light face, Limpar, and a night left open]] — #28–#32, and what was found about the night before

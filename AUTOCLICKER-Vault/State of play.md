@@ -1,14 +1,16 @@
 ---
 tags: [status]
-date: 2026-11-03
+date: 2026-11-04
 ---
 
-# State of play — 2026-11-03
+# State of play — 2026-11-04
 
 **v3.0**, built in one long day from v1.5, one pull request per change (#1–#27):
 [[2026-11-03 — From v1.5 to v3.0]]. Both things I asked for are in, the new
 face is the window, every bug I found in v1.5 is fixed, and the README shows
-both tabs.
+both tabs. The day after (#28–#32): a light face with the sun and the moon,
+the configuration that says it is kept, and *Limpar configuração* —
+[[2026-11-04 — A light face, Limpar, and a night left open]].
 
 ## What works
 
@@ -100,12 +102,22 @@ And one mistake was mine: #20 was merged with a red test hidden by a pipe —
 - Input to a window running as administrator is dropped by Windows unless the
   app runs as administrator too.
 
+## Open
+
+- **The night of 2026-11-03**: the window was found closed in the morning, and
+  nothing recorded why — no crash in Windows' logs, and the app keeps no log of
+  its own. I asked to leave it; what was found is in
+  [[2026-11-04 — A light face, Limpar, and a night left open]].
+
 ## What comes next
 
 - ~~An on-screen indicator.~~ Done in #24.
 - ~~The settings remembered between sessions.~~ Done in #25.
 - ~~A README.~~ Done in #27.
+- ~~A light mode, with a sun and a moon.~~ Done in #28–#29.
+- ~~The configuration kept, and a button to clear it.~~ Done in #30–#31.
 
 Nothing I asked for is left. Ideas, none of them asked for yet: hotkeys I can
 choose; replaying a capture scaled to a screen of another size; a portable
-`.exe` built with PyInstaller.
+`.exe` built with PyInstaller; a log file next to the program, so that a window
+that closes on its own leaves its reason behind.
