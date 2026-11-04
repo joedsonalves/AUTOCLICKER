@@ -98,9 +98,10 @@ def test_the_buttons_say_what_they_will_do(tab):
     tab.set_playing(True)
     assert "PARAR GRAVAÇÃO" in tab.record_button.cget("text")
     assert "PARAR" in tab.play_button.cget("text")
+    assert tab.progress.grid_info()  # the bar is there while playing
     tab.set_playing(False)
     assert "REPRODUZIR" in tab.play_button.cget("text")
-    assert tab.progress.get() == 0
+    assert not tab.progress.grid_info()  # and gone when nothing plays
 
 
 def _all(widget):
