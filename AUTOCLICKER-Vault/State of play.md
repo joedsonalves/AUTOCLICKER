@@ -44,6 +44,11 @@ belong to the app while it is open; no other program sees them
   *Abrir pasta* — [[ADR 004 - A capture is JSON, one event per line]],
   [[ADR 005 - CAPTURA lives next to the program]].
 
+**On screen** (#24): a badge at the top of the screen says GRAVANDO,
+REPRODUZINDO or CLICANDO over the game, without taking the focus or a click —
+[[ADR 010 - The badge never takes the focus nor a click]]; *Indicador na tela*
+switches it off.
+
 **Always**: one engine at a time ([[ADR 008 - One thing drives the input at a time]]);
 no key or button is ever left down, not even when the window closes mid-hold
 ([[Closing with a key held leaves it held]]); a missing library opens a
@@ -82,6 +87,6 @@ And one mistake was mine: #20 was merged with a red test hidden by a pipe —
 
 ## What comes next
 
-- An on-screen indicator, so I can see from inside the game that F9 or F10 took.
+- ~~An on-screen indicator.~~ Done in #24.
 - The settings remembered between sessions.
 - A README.

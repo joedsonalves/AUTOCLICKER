@@ -84,6 +84,14 @@ def clock(seconds: float) -> str:
     return f"{s // 3600:02d}:{s % 3600 // 60:02d}:{s % 60:02d}"
 
 
+def short_clock(seconds: float) -> str:
+    """'0:12', '12:05', '1:02:05': the on-screen badge has little room."""
+    s = int(seconds)
+    if s < 3600:
+        return f"{s // 60}:{s % 60:02d}"
+    return f"{s // 3600}:{s % 3600 // 60:02d}:{s % 60:02d}"
+
+
 def counts_text(counts: dict, wheels: bool = False) -> str:
     """'1 clique · 3 teclas · 120 movimentos', with the plural where it belongs."""
     parts = [plural(counts["clicks"], "clique", "cliques"),
