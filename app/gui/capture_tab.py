@@ -74,6 +74,7 @@ class CaptureTab(ctk.CTkScrollableFrame):
         self.progress.grid(row=3, column=0, columnspan=2, sticky="ew", pady=(14, 0))
         self.play_line = hint(b, "")
         self.play_line.grid(row=4, column=0, columnspan=2, sticky="ew", pady=(8, 0))
+        self.play_line.grid_remove()  # an empty line takes no room
         return card
 
     def _current_card(self) -> Card:
@@ -164,8 +165,13 @@ class CaptureTab(ctk.CTkScrollableFrame):
         self.play_button.configure(
             text="■   PARAR   ·   F10" if on else "▶   REPRODUZIR   ·   F10",
             fg_color=t.STOP if on else t.PLAY, hover_color=t.STOP_HOVER if on else t.PLAY_HOVER)
-        if not on:
+        # The bar is only there while something plays: at 0% it still draws its
+        # rounded cap, a cyan dot that looked like a playback stuck at the start.
+        if on:
             self.progress.set(0)
+            self.progress.grid()
+        else:
+            self.progress.grid_remove()
 
     def play_status(self, text: str, color: str = t.MUTED, fraction: float | None = None) -> None:
         self._say(self.play_line, text, color)
