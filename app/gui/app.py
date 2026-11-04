@@ -40,7 +40,7 @@ TITLE = f"AutoClicker TURBO {VERSION}"
 TABS = ("Autoclicker", "Captura")
 POLL_MS = 30
 TARGET_COUNTDOWN = 3
-SAVE_EVERY = 2.0  # seconds between looks at whether the settings changed
+SAVE_EVERY = 0.5  # seconds between looks at whether the settings changed
 
 
 class App:
@@ -178,18 +178,26 @@ class App:
         if last and last in self.library.names():
             self.load_capture(last)  # the capture I used last time, ready for F10
 
-    def _save_settings(self) -> None:
-        """Write config.json when something changed: closing the console instead of the
-        window ends the process without on_close, and nothing should be lost then."""
+    def _save_settings(self) -> bool:
+        """Write config.json when something changed; False if it could not be written.
+
+        Every half second, not only on close: closing the console instead of the
+        window ends the process without on_close, and nothing should be lost then.
+        A folder that cannot be written costs the memory, not the session — but it
+        is said under the cards instead of being swallowed.
+        """
         self._last_save_look = time.perf_counter()
         snapshot = self._snapshot()
         if snapshot == self._saved_settings:
-            return
+            return True
         try:
             store.save(snapshot, store.path())
-            self._saved_settings = snapshot
-        except OSError:
-            pass  # a read-only folder costs the memory, not the session
+        except OSError as problem:
+            self.clicker_tab.show_kept(f"Não deu para salvar a configuração: {_why(problem)}.", t.ERROR)
+            return False
+        self._saved_settings = snapshot
+        self.clicker_tab.show_kept()
+        return True
 
     def _badge_state(self) -> tuple[str, str] | None:
         """What the badge says right now, or None when there is nothing to say."""
@@ -617,3 +625,10 @@ class App:
         self.hotkeys.stop()
         self.overlay.destroy()
         self.root.destroy()
+
+
+def _why(problem: OSError) -> str:
+    """Why config.json could not be written, in words for the window."""
+    if isinstance(problem, PermissionError):
+        return "o Windows não deixou escrever na pasta do programa"
+    return problem.strerror or str(problem)

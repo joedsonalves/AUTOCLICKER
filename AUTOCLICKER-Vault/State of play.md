@@ -55,8 +55,10 @@ REPRODUZINDO or CLICANDO over the game, without taking the focus or a click —
 [[ADR 010 - The badge never takes the focus nor a click]]; *Indicador na tela*
 switches it off.
 
-**Remembered** (#25): every setting of both tabs, the window's switches and
-the capture loaded last come back in the next session, from `config.json` —
+**Remembered** (#25, #30): every setting of both tabs, the window's switches,
+the face and the capture loaded last come back in the next session, from
+`config.json`, written within half a second of a change; a line under the
+Autoclicker tab's cards says so — or says why it could not be written —
 [[ADR 011 - The window remembers, in config.json]].
 
 **Always**: one engine at a time ([[ADR 008 - One thing drives the input at a time]]);

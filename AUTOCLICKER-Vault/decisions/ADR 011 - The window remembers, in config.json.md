@@ -28,9 +28,16 @@ handler running.
   if it is in CAPTURA — loaded again, ready for F10.
 - **Not** the background target: a window handle means nothing in the next
   session.
-- **When:** every 2 seconds the window compares what it would save with what it
-  saved, and writes only on a difference; and once more on close. So closing
-  the console loses at most two seconds of changes.
+- **When:** every half second the window compares what it would save with what
+  it saved, and writes only on a difference; and once more on close. So closing
+  the console loses at most half a second of changes. (It was every 2 seconds
+  until #30, when I asked again that the configuration be kept; the look costs
+  a few widget reads, the write happens only on a change.)
+- **Said, not hidden** (#30): a line under the Autoclicker tab's cards says the
+  configuration is kept and comes back on the next launch. If `config.json`
+  cannot be written, the same line says so in red, and why; the next change
+  that saves puts it back. Until #30 a failure to write was swallowed in
+  silence.
 - **How:** written whole and swapped in with `os.replace`; read defensively — a
   missing, broken, hand-edited or other-version file gives back nothing and the
   window starts from its defaults; every value is checked again where it is

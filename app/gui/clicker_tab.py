@@ -29,6 +29,7 @@ MODES = {"Em sequência": SEQUENCE, "Junto com o clique": TOGETHER}
 PRESETS = (1, 10, 50, 100, 1000)
 KEY_SLOTS = 10
 EMPTY = "—"
+KEPT = "Sua configuração fica salva sozinha e volta quando você abrir o AutoClicker de novo."
 
 
 class ClickerTab(ctk.CTkFrame):
@@ -57,7 +58,8 @@ class ClickerTab(ctk.CTkFrame):
 
         self._speed_card().grid(row=0, column=0, sticky="ew", pady=(0, t.GAP))
         self._mouse_card().grid(row=1, column=0, sticky="ew", pady=(0, t.GAP))
-        self._keys_card().grid(row=2, column=0, sticky="ew", pady=(0, 4))
+        self._keys_card().grid(row=2, column=0, sticky="ew", pady=(0, t.GAP))
+        self._kept_row().grid(row=3, column=0, sticky="ew", pady=(0, 4))
         self.start_button = big_button(bar, "", host.toggle_clicker, t.GO, t.GO_HOVER)
         self.start_button.grid(row=0, column=0, sticky="ew")
         self.start_hint = hint(bar, "")
@@ -177,6 +179,15 @@ class ClickerTab(ctk.CTkFrame):
                 "vira um atalho com todas juntas.").grid(row=8, column=0, columnspan=2,
                                                           sticky="ew", pady=(10, 0))
         return card
+
+    def _kept_row(self) -> ctk.CTkFrame:
+        """Under the cards: that the configuration is kept between sessions — or why it is not."""
+        row = ctk.CTkFrame(self.scroll, fg_color="transparent")
+        row.columnconfigure(0, weight=1)
+        self.kept_line = hint(row, KEPT)
+        self.kept_line.configure(wraplength=330)
+        self.kept_line.grid(row=0, column=0, sticky="w", padx=(4, 12))
+        return row
 
     def _stats_row(self, master) -> ctk.CTkFrame:
         row = ctk.CTkFrame(master, fg_color="transparent")
@@ -307,6 +318,10 @@ class ClickerTab(ctk.CTkFrame):
 
     def show_hint(self, text: str, color: str = t.MUTED) -> None:
         self._say(self.start_hint, text, color)
+
+    def show_kept(self, text: str = "", color=None) -> None:
+        """The line under the cards; with nothing given, back to saying it is all kept."""
+        self.kept_line.configure(text=text or KEPT, text_color=color or t.MUTED)
 
     def set_running(self, on: bool) -> None:
         if on:
