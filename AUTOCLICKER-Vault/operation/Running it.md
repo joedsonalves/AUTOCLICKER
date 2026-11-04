@@ -28,7 +28,10 @@ is running, and the exact pip line for that Python (#18).
 
 Every setting, the switches in the header, the face (the sun or the moon) and
 the capture loaded last are kept in `config.json` next to the program and come
-back at the next launch. Delete the file to start from the defaults.
+back at the next launch, written within half a second of a change. *Limpar
+configuração*, at the bottom of the Autoclicker tab, asks and then puts that
+tab back to its defaults (the Captura tab and the saved captures stay); delete
+the file to start everything from the defaults.
 
 ## Light or dark
 

@@ -258,6 +258,31 @@ def test_a_config_that_cannot_be_written_says_why_and_recovers(app, monkeypatch)
     assert appmod.store.load(appmod.store.path())["clicker"]["interval_ms"] == 250
 
 
+def test_limpar_stops_the_clicker_clears_the_tab_and_saves_at_once(app):
+    tab = app.clicker_tab
+    tab.set_interval(37)
+    tab.keys_switch.select()
+    tab.slot_set(0, KeySpec(0x45, 0x12, False, "E"))
+    app._save_settings()  # what the half-second look does while I set things up
+    assert appmod.store.load(appmod.store.path())["clicker"]["interval_ms"] == 37
+    app.start_clicker()
+    app.target = object()  # a background window defined earlier
+    app.clear_clicker_settings()  # the fixture answers yes
+    assert not app.clicking and app.target is None
+    assert tab.interval_ms == 100 and tab.slot_keys == [None] * len(tab.slot_keys)
+    saved = appmod.store.load(appmod.store.path())["clicker"]
+    assert (saved["interval_ms"], saved["keys"]) == (100, False)
+    assert saved["slots"] == [None] * len(tab.slot_keys)
+    assert "limpa" in tab.kept_line.cget("text")
+
+
+def test_limpar_answered_no_changes_nothing(app, monkeypatch):
+    monkeypatch.setattr(appmod.messagebox, "askyesno", lambda *a, **k: False)
+    app.clicker_tab.set_interval(37)
+    app.clear_clicker_settings()
+    assert app.clicker_tab.interval_ms == 37
+
+
 def test_a_broken_config_does_not_stop_the_window(make_app):
     appmod.store.path().write_text("{broken")
     window = make_app()

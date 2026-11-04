@@ -372,6 +372,28 @@ class App:
             self.clicker_tab.show_target("Nenhum alvo definido.", t.MUTED)
             self.clicker_tab.show_hint("A janela alvo foi fechada; o clicker parou.", t.ERROR)
 
+    def clear_clicker_settings(self) -> None:
+        """Limpar: the Autoclicker tab back to its defaults, once I say yes.
+
+        The clicker stops first, so nothing keeps running on settings that are
+        no longer on the screen, and the defaults are written at once instead
+        of at the next look.
+        """
+        if not messagebox.askyesno(
+                "Limpar configuração?",
+                "A velocidade, o mouse e as teclas do Autoclicker voltam ao padrão: "
+                "100 ms, clique esquerdo no cursor e nenhuma tecla.\n\n"
+                "A aba Captura e as capturas salvas não mudam.", parent=self.root):
+            return
+        self.stop_clicker()
+        self.cancel_key_capture()
+        self.target = None
+        tab = self.clicker_tab
+        tab.reset()
+        tab.show_target("Nenhum alvo definido.", t.MUTED)
+        if self._save_settings():
+            tab.show_kept("✔ Configuração limpa: tudo voltou ao padrão.", t.OK)
+
     # --- keys for the slots ------------------------------------------------
 
     def capture_key(self, slot: int) -> None:
