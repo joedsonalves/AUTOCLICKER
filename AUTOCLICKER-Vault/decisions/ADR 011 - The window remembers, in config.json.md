@@ -43,9 +43,17 @@ handler running.
   window starts from its defaults; every value is checked again where it is
   used (a slot with a key of 300 is no slot; an interval of "fast" is 100 ms).
 
+- **Limpar** (#31): *Limpar configuração*, next to that line, puts the
+  Autoclicker tab back to how it first opens — 100 ms, left click at the
+  cursor, every slot empty, no target. It asks first (a yes/no like *Excluir*),
+  stops the clicker if it runs, and writes the defaults at once instead of at
+  the next look. The Captura tab and the saved captures are not touched: I
+  asked to clear the autoclicker's configuration, not my recordings.
+
 ## Consequences
 
-- Deleting `config.json` resets everything.
+- Deleting `config.json` resets everything; *Limpar configuração* resets the
+  Autoclicker tab only.
 - The tests point the window at a config in a temporary folder; the suite never
   touches mine. Checked with the real app: F7 in one session (100 → 80 ms), the
   next session opened at 80 ms.

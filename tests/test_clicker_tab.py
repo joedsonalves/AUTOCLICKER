@@ -26,6 +26,9 @@ class Host:
     def define_target(self):
         self.calls.append("target")
 
+    def clear_clicker_settings(self):
+        self.calls.append("clear")
+
 
 @pytest.fixture
 def root(tk_root):
@@ -139,6 +142,36 @@ def test_nonsense_in_saved_settings_falls_back_to_the_defaults(tab):
     assert s["slots"][:3] == [None, None, None]
     assert s["slots"][3] == [0x45, 0x12, False, "E"]  # a missing name is looked up again
     assert (s["key_mode"], s["hold_ms"]) == ("Em sequência", 50)
+
+
+def test_reset_puts_every_setting_back_to_how_the_tab_opens(tab, root):
+    fresh = ClickerTab(root, Host())
+    defaults = fresh.settings()
+    fresh.destroy()
+    tab.set_interval(37)
+    tab.mouse_switch.deselect()
+    tab.button_choice.set("Meio")
+    tab.per_cycle.set(4)
+    tab.where.set("Janela em 2º plano")
+    tab.keys_switch.select()
+    tab.key_count.set(3, notify=True)
+    tab.slot_set(2, SPACE)
+    tab.key_mode.set("Junto com o clique")
+    tab.slot_waiting(0)
+    tab.slot_refused("F6")
+    tab.show_hint("Nada para fazer.", t.WARN)
+    tab.reset()
+    assert tab.settings() == defaults
+    cfg = tab.host.clicker.config
+    assert (cfg.interval, cfg.mouse_enabled, cfg.button, cfg.keys_enabled, cfg.keys) == (0.1, True, "left", False, ())
+    assert not tab.background
+    assert "aperte a tecla" not in tab.slot_buttons[0].cget("text")
+    assert tab.start_hint.cget("text") == "" and tab.slot_hint.cget("text") == ""
+
+
+def test_the_clear_button_asks_the_host(tab):
+    tab.clear_button.invoke()
+    assert tab.host.calls == ["clear"]
 
 
 def test_the_tab_says_its_configuration_is_kept_or_why_not(tab):

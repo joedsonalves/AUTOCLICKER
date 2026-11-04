@@ -8,7 +8,8 @@ which this tab calls as:
 - `host.clicker.config`, written on every change;
 - `host.toggle_clicker()`;
 - `host.capture_key(slot)` — the next key pressed fills that slot;
-- `host.define_target()` — point at the game within 3 seconds.
+- `host.define_target()` — point at the game within 3 seconds;
+- `host.clear_clicker_settings()` — Limpar: everything here back to its default.
 """
 from __future__ import annotations
 
@@ -181,12 +182,16 @@ class ClickerTab(ctk.CTkFrame):
         return card
 
     def _kept_row(self) -> ctk.CTkFrame:
-        """Under the cards: that the configuration is kept between sessions — or why it is not."""
+        """Under the cards: that the configuration is kept between sessions — or why it
+        is not — and the button that clears it."""
         row = ctk.CTkFrame(self.scroll, fg_color="transparent")
         row.columnconfigure(0, weight=1)
         self.kept_line = hint(row, KEPT)
         self.kept_line.configure(wraplength=330)
         self.kept_line.grid(row=0, column=0, sticky="w", padx=(4, 12))
+        self.clear_button = quiet_button(row, "Limpar configuração", self.host.clear_clicker_settings)
+        self.clear_button.configure(text_color=t.ERROR)  # it throws something away
+        self.clear_button.grid(row=0, column=1, sticky="e")
         return row
 
     def _stats_row(self, master) -> ctk.CTkFrame:
@@ -377,6 +382,18 @@ class ClickerTab(ctk.CTkFrame):
             box.insert(0, str(store.pick_int(saved, key, 0, 5000, 50)))
         self._where_changed()
         self._show_slots()  # repaints the slots and writes everything into the engine
+
+    def reset(self) -> None:
+        """Every setting back to how the tab first opens: the Limpar button.
+
+        `restore({})` alone would keep the slots, which it only overwrites when
+        the saved settings carry them.
+        """
+        self.slot_keys = [None] * KEY_SLOTS
+        self._waiting_slot = None
+        self.restore({})
+        self._say(self.slot_hint, "")
+        self.show_hint("")
 
 
 def _key_from(item) -> KeySpec | None:

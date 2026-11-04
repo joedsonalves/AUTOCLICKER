@@ -37,6 +37,9 @@ Dark is the default, and the dark face is exactly the one it had.
 - **Teclado**: 1–10 keys, each set by pressing it, *Em sequência* or *Junto com
   o clique*, hold and gap — [[ADR 003 - Keys go in sequence or together with the click]].
 - The start button and the numbers stay visible under the settings.
+- Under the cards (#30–#31): a line saying the configuration is kept, and
+  **Limpar configuração**, which asks and then puts the whole tab back to its
+  defaults.
 
 **Captura tab**
 - F9 records the mouse (moves, five buttons, wheel) and the keyboard, with
