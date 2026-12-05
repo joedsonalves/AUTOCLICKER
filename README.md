@@ -1,9 +1,34 @@
-# AutoClicker TURBO
+<h1 align="center">AutoClicker TURBO</h1>
+
+<p align="center">
+  <img alt="Version 3.0" src="https://img.shields.io/badge/version-3.0-7c3aed?style=for-the-badge">
+  <img alt="Windows" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white">
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white">
+</p>
+<p align="center">
+  <img alt="customtkinter" src="https://img.shields.io/badge/UI-customtkinter-1f6feb?style=flat-square">
+  <img alt="pynput" src="https://img.shields.io/badge/input-pynput-2ea44f?style=flat-square">
+  <img alt="197 tests" src="https://img.shields.io/badge/tests-197-success?style=flat-square">
+  <img alt="Up to 1000 clicks per second" src="https://img.shields.io/badge/up%20to-1000%20clicks%2Fs-ff4d4f?style=flat-square">
+  <img alt="Light and dark" src="https://img.shields.io/badge/theme-light%20%2B%20dark-555?style=flat-square">
+</p>
+
+<p align="center">
+  <b>F6</b> clicks · <b>F9</b> records · <b>F10</b> plays it back
+</p>
 
 My autoclicker for Roblox, on Windows. **F6** clicks and presses keys at the
 rate I set; **F9** records what I do with the mouse and the keyboard and
 **F10** plays it back; the captures I keep live in `CAPTURA/`, one dropdown
 away.
+
+<p align="center">
+  <a href="#what-it-does">What it does</a> ·
+  <a href="#hotkeys">Hotkeys</a> ·
+  <a href="#running-it">Running it</a> ·
+  <a href="#limits">Limits</a> ·
+  <a href="#working-on-it">Working on it</a>
+</p>
 
 <p align="center">
   <img src="docs/autoclicker.png" width="380" alt="The Autoclicker tab, dark face">
@@ -56,17 +81,17 @@ away.
 ## Hotkeys
 
 | Key | What it does |
-|---|---|
-| F6 | start / stop the clicker |
-| F7 / F8 | a fifth faster / a quarter slower; they repeat while held |
-| F9 | start / stop recording |
-| F10 | play / stop the capture |
+|:---:|---|
+| <kbd>F6</kbd> | start / stop the clicker |
+| <kbd>F7</kbd> / <kbd>F8</kbd> | a fifth faster / a quarter slower; they repeat while held |
+| <kbd>F9</kbd> | start / stop recording |
+| <kbd>F10</kbd> | play / stop the capture |
 
 ## Running it
 
 Windows and Python 3.11 or newer.
 
-```
+```bat
 py -m pip install -r requirements.txt
 py Autoclicker.py
 ```
